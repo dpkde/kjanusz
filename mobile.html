@@ -114,6 +114,10 @@
       transition: top 0.35s ease;
     }
 
+    .stage.view-about .top-nav {
+      top: calc(22px + (100vw - 32px) * 0.1395 + var(--safe-top));
+    }
+
     .stage.view-projects .top-nav {
       top: calc(var(--panel-bar-h) + var(--safe-top) + 6px);
       gap: 8px;
@@ -258,7 +262,7 @@
 
     .landing-logo {
       position: absolute;
-      top: calc(62px + var(--safe-top));
+      top: calc(14px + var(--safe-top));
       left: 16px;
       width: calc(100vw - 32px);
       height: auto;
@@ -461,7 +465,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.35s ease;
-      max-width: calc(100vw - 28px);
+      max-width: calc(100vw - 16px);
       user-select: none;
     }
 
@@ -1294,10 +1298,9 @@
 
       const layerRect = projectsLayer.getBoundingClientRect();
       const navRect = topNav.getBoundingClientRect();
-      const topSafe = Math.max(114, navRect.bottom - layerRect.top + 8);
-      const bottomSafe = 86; // sauber ueber/neben dem groesseren Pfeil
+      const topSafe = Math.max(108, navRect.bottom - layerRect.top + 2);
       const maxAllowed = Math.max(180, layerRect.width - 16);
-      const uniformScale = Math.min(0.68, (layerRect.width - 20) / 580);
+      const uniformScale = Math.min(0.84, (layerRect.width - 16) / 480);
 
       let topCenterBottom = topSafe;
 
@@ -1317,7 +1320,7 @@
         el.style.left = '50%';
         el.style.top = topSafe + 'px';
         el.style.transform = 'translateX(-50%)';
-        topCenterBottom = topSafe + renderedH + 6;
+        topCenterBottom = topSafe + renderedH - 4;
       });
 
       // Pass 2: stack-2 und bottom-right im selben gleichmaessigen Massstab
@@ -1341,7 +1344,7 @@
         } else if (anchor === 'bottom-right') {
           el.style.width = targetW + 'px';
           el.style.right = '12px';
-          el.style.bottom = bottomSafe + 'px';
+          el.style.bottom = 'calc(12px + var(--safe-bottom))';
         }
       });
     }
@@ -1553,6 +1556,7 @@
     }, { passive: false });
 
     // 2. Projects: NUR vertikales Wischen (Touch) / Mausrad scrollt das Panorama horizontal
+    const VERTICAL_PAN_MULTIPLIER = 2.4;
     let panActive = false;
     let panStartY = 0;
     let panLastY = 0;
@@ -1585,7 +1589,7 @@
 
       const now = performance.now();
       const dt = Math.max(1, now - panLastTime);
-      const stepDy = panLastY - clientY; // Nach oben wischen => stepDy > 0 => Panorama bewegt sich nach rechts
+      const stepDy = (panLastY - clientY) * VERTICAL_PAN_MULTIPLIER; // Nach oben wischen => schneller nach rechts
       panVelY = stepDy / dt;
       panLastY = clientY;
       panLastTime = now;
@@ -1614,7 +1618,7 @@
           return;
         }
         clampAndApplyPanel(p);
-        v *= 0.92;
+        v *= 0.935;
         if (Math.abs(v) > 0.35) {
           inertiaRaf = requestAnimationFrame(glide);
         } else {
@@ -1649,7 +1653,7 @@
       if (Math.abs(e.deltaY) >= Math.abs(e.deltaX) && e.deltaY !== 0) {
         e.preventDefault();
         const p = panels[activePanelId];
-        p.scrollOffset += e.deltaY;
+        p.scrollOffset += e.deltaY * 1.6;
         clampAndApplyPanel(p);
       }
     }, { passive: false });
@@ -1809,6 +1813,54 @@
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
+    })();
+
+    // ---- Automatischer Cache-Buster gegen veraltete GitHub-Pages-/Safari-Caches ----
+    (function setupAutoCacheBust() {
+      if (!location.protocol.startsWith('http') || typeof fetch !== 'function') return;
+      const TARGET_FILE = 'mobile.html';
+      const KEY = 'site_sig_' + TARGET_FILE;
+      let lastCheck = 0;
+
+      function hashText(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36) + '_' + str.length;
+      }
+
+      function cleanSearchWithCb() {
+        const cleaned = location.search.replace(/([?&])(_cb|v)=[^&]*/g, '').replace(/^&/, '?');
+        return cleaned + (cleaned ? '&' : '?') + '_cb=' + Date.now();
+      }
+
+      async function checkFresh() {
+        const now = Date.now();
+        if (now - lastCheck < 12000) return;
+        lastCheck = now;
+        try {
+          const resp = await fetch(TARGET_FILE + '?_cb=' + now, { cache: 'no-store' });
+          if (!resp.ok) return;
+          const text = await resp.text();
+          const sig = hashText(text);
+          const prev = localStorage.getItem(KEY);
+          const guardKey = KEY + '_reloaded_' + sig;
+          if (prev && prev !== sig && !sessionStorage.getItem(guardKey)) {
+            sessionStorage.setItem(guardKey, '1');
+            localStorage.setItem(KEY, sig);
+            location.replace(TARGET_FILE + cleanSearchWithCb() + location.hash);
+            return;
+          }
+          localStorage.setItem(KEY, sig);
+        } catch (_) {}
+      }
+
+      window.addEventListener('load', () => setTimeout(checkFresh, 300));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkFresh();
+      });
     })();
   </script>
 </body>

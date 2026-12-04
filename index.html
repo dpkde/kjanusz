@@ -13,9 +13,9 @@
       var hasTouch = (navigator.maxTouchPoints || 0) > 0;
       var minScreen = Math.min(window.screen.width || 9999, window.screen.height || 9999);
       if (location.search.indexOf('mobile=1') !== -1 || isPhoneUA || (isCoarse && hasTouch && minScreen <= 600)) {
-        var sep = location.search ? '&' : '?';
-        var qs = location.search.indexOf('v=') !== -1 ? location.search : (location.search + sep + 'v=7');
-        location.replace('mobile.html' + qs + location.hash);
+        var cleaned = location.search.replace(/([?&])(_cb|v)=[^&]*/g, '').replace(/^&/, '?');
+        var sep = cleaned ? '&' : '?';
+        location.replace('mobile.html' + cleaned + sep + '_cb=' + Date.now() + location.hash);
       }
     })();
   </script>
@@ -3084,6 +3084,54 @@
 
       animateTrail();
     }
+
+    // ---- Automatischer Cache-Buster gegen veraltete GitHub-Pages-/Browser-Caches ----
+    (function setupAutoCacheBust() {
+      if (!location.protocol.startsWith('http') || typeof fetch !== 'function') return;
+      const TARGET_FILE = 'index.html';
+      const KEY = 'site_sig_' + TARGET_FILE;
+      let lastCheck = 0;
+
+      function hashText(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36) + '_' + str.length;
+      }
+
+      function cleanSearchWithCb() {
+        const cleaned = location.search.replace(/([?&])(_cb|v)=[^&]*/g, '').replace(/^&/, '?');
+        return cleaned + (cleaned ? '&' : '?') + '_cb=' + Date.now();
+      }
+
+      async function checkFresh() {
+        const now = Date.now();
+        if (now - lastCheck < 12000) return;
+        lastCheck = now;
+        try {
+          const resp = await fetch(TARGET_FILE + '?_cb=' + now, { cache: 'no-store' });
+          if (!resp.ok) return;
+          const text = await resp.text();
+          const sig = hashText(text);
+          const prev = localStorage.getItem(KEY);
+          const guardKey = KEY + '_reloaded_' + sig;
+          if (prev && prev !== sig && !sessionStorage.getItem(guardKey)) {
+            sessionStorage.setItem(guardKey, '1');
+            localStorage.setItem(KEY, sig);
+            location.replace(TARGET_FILE + cleanSearchWithCb() + location.hash);
+            return;
+          }
+          localStorage.setItem(KEY, sig);
+        } catch (_) {}
+      }
+
+      window.addEventListener('load', () => setTimeout(checkFresh, 300));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkFresh();
+      });
+    })();
   </script>
 
 </body>
