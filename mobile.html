@@ -27,13 +27,13 @@
     :root {
       --desc-text-color: #787878;
       --desc-text-outline: #4aff36;
-      --desc-stretch-x: 1.18;
-      --desc-font-size: clamp(16px, 4.3vw, 21px);
+      --desc-stretch-x: 1.1;
+      --desc-font-size: clamp(13px, 3.35vw, 15.5px);
 
       --about-type-fill: #787878;
       --about-type-outline: #4aff36;
-      --about-type-stretch-x: 1.16;
-      --about-type-font-size: clamp(16px, 4.3vw, 22px);
+      --about-type-stretch-x: 1.1;
+      --about-type-font-size: clamp(13px, 3.3vw, 15.5px);
 
       --panel-bar-h: 74px;
       --safe-top: env(safe-area-inset-top, 0px);
@@ -86,7 +86,6 @@
       height: 100dvh;
       overflow: hidden;
       background: #000;
-      touch-action: none;
     }
 
     .bg-hintergrund {
@@ -211,6 +210,7 @@
       pointer-events: auto;
       opacity: 1;
       visibility: visible;
+      touch-action: none;
     }
 
     .stage.view-projects .landing-layer:not(.is-leaving),
@@ -273,7 +273,7 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      padding: 18px 16px calc(16px + var(--safe-bottom));
+      padding: 14px 16px calc(16px + var(--safe-bottom));
       overflow: hidden;
       z-index: 5;
       pointer-events: none;
@@ -283,7 +283,8 @@
       position: absolute;
       top: 0;
       left: 0;
-      width: max(920px, 100%);
+      width: 100%;
+      min-height: 100%;
       height: auto;
       z-index: 0;
       pointer-events: none;
@@ -299,12 +300,12 @@
       font-family: 'Helvetica Neue', Helvetica, 'Archivo', Arial, sans-serif;
       font-weight: 700;
       font-size: var(--about-type-font-size);
-      line-height: 1.09;
-      letter-spacing: -0.02em;
-      word-spacing: 0.1em;
+      line-height: 1.16;
+      letter-spacing: -0.015em;
+      word-spacing: 0.05em;
       color: var(--about-type-fill);
-      -webkit-hyphens: auto;
-      hyphens: auto;
+      -webkit-hyphens: none;
+      hyphens: none;
       user-select: none;
       text-shadow:
         0.09em 0 0.015em var(--about-type-outline),
@@ -355,6 +356,7 @@
       bottom: 0;
       overflow: hidden;
       z-index: 10;
+      touch-action: none;
     }
 
     .panel-hintergrund {
@@ -459,18 +461,22 @@
       opacity: 1;
     }
 
+    .projects-layer.is-zoomed .type-layer {
+      opacity: 0;
+    }
+
     /* Arrow button */
     .arrow-btn {
       position: absolute;
       left: 50%;
       bottom: calc(16px + var(--safe-bottom));
-      height: 54px;
+      height: 50px;
       width: auto;
       z-index: 80;
       opacity: 0;
       pointer-events: none;
       transform: translateX(-50%) rotate(0deg);
-      transition: opacity 0.35s ease, bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.35s ease, bottom 0.4s cubic-bezier(0.22, 1, 0.36, 1), top 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
       user-select: none;
     }
@@ -481,22 +487,24 @@
     }
 
     .projects-layer.is-zoomed .arrow-btn {
-      bottom: calc(52dvh + 10px);
+      bottom: calc(100% - var(--panel-bar-h) - var(--safe-top) - 96px);
+      height: 44px;
       transform: translateX(-50%) rotate(180deg);
     }
 
-    /* Description Drawer */
+    /* Description Drawer (mobile-optimized tall reading sheet) */
     .desc-sheet {
       position: absolute;
+      top: calc(var(--panel-bar-h) + var(--safe-top) + 92px);
       left: 0;
       right: 0;
       bottom: 0;
-      height: 54dvh;
       z-index: 50;
       pointer-events: none;
-      transform: translateY(100%);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(105%);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
+      touch-action: pan-y;
     }
 
     .projects-layer.is-zoomed .desc-sheet {
@@ -506,11 +514,9 @@
 
     .desc-sheet-bg {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: max(100vw, 760px);
-      height: auto;
-      min-height: 100%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       object-position: left top;
       pointer-events: none;
@@ -525,9 +531,10 @@
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
-      padding: 36px 18px calc(32px + var(--safe-bottom));
-      mask-image: linear-gradient(to bottom, transparent 0%, black 12%);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%);
+      overscroll-behavior: contain;
+      padding: 28px 16px calc(36px + var(--safe-bottom));
+      mask-image: linear-gradient(to bottom, transparent 0%, black 7%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 7%);
     }
 
     .panel-description {
@@ -604,9 +611,9 @@
       margin: 0;
       width: calc(100% / var(--desc-stretch-x));
       font-size: var(--desc-font-size);
-      line-height: 1.14;
-      -webkit-hyphens: auto;
-      hyphens: auto;
+      line-height: 1.18;
+      -webkit-hyphens: none;
+      hyphens: none;
     }
 
     .desc-about em {
@@ -1125,8 +1132,8 @@
     const descScroll = document.getElementById('desc-scroll');
     const legalScrollEl = document.getElementById('legal-scroll');
 
-    const ZOOM_SCALE = 1.5;
-    const TYPE_SCALE = 0.68;
+    const ZOOM_SCALE = 1.45;
+    const TYPE_SCALE = 0.44;
 
     const panels = {
       btn1: {
@@ -1249,8 +1256,8 @@
 
       const stageRect = panelStage.getBoundingClientRect();
       const navRect = topNav.getBoundingClientRect();
-      const topSafe = Math.max(12, navRect.bottom - stageRect.top + 8);
-      const bottomSafe = 80; // cleanly above arrow button
+      const topSafe = Math.max(10, navRect.bottom - stageRect.top + 8);
+      const bottomSafe = 74; // cleanly above bottom arrow button
 
       let topCenterBottom = topSafe;
 
@@ -1264,26 +1271,28 @@
 
         const natW = el.naturalWidth || 0;
         const natH = el.naturalHeight || 0;
-        const maxAllowedW = Math.max(120, stageRect.width - 28);
-        const targetW = natW ? Math.min(maxAllowedW, natW * TYPE_SCALE) : maxAllowedW;
-        const scale = natW ? targetW / natW : 1;
-        const renderedH = natH * scale;
 
         if (anchor === 'top-center') {
+          const cap = stageRect.width * 0.68;
+          const targetW = natW ? Math.min(cap, natW * TYPE_SCALE) : cap;
+          const renderedH = natW ? natH * (targetW / natW) : 0;
           el.style.width = targetW + 'px';
           el.style.left = '50%';
           el.style.top = topSafe + 'px';
           el.style.transform = 'translateX(-50%)';
-          topCenterBottom = topSafe + renderedH + 6;
+          topCenterBottom = topSafe + renderedH + 5;
         } else if (anchor === 'stack-2') {
+          const cap = stageRect.width * 0.54;
+          const targetW = natW ? Math.min(cap, natW * TYPE_SCALE) : cap;
           el.style.width = targetW + 'px';
           el.style.left = '50%';
           el.style.top = topCenterBottom + 'px';
           el.style.transform = 'translateX(-50%)';
         } else if (anchor === 'bottom-right') {
-          const brMaxW = Math.min(maxAllowedW * 0.72, targetW);
-          el.style.width = brMaxW + 'px';
-          el.style.right = '14px';
+          const cap = stageRect.width * 0.52;
+          const targetW = natW ? Math.min(cap, natW * TYPE_SCALE) : cap;
+          el.style.width = targetW + 'px';
+          el.style.right = '12px';
           el.style.bottom = bottomSafe + 'px';
         }
       });
@@ -1495,7 +1504,7 @@
       }
     }, { passive: false });
 
-    // 2. Projects panoramic touch drag + inertia (+ vertical swipe back to About from top when unzoomed)
+    // 2. Projects panoramic touch drag + inertia (+ deliberate swipe back to About)
     let panActive = false;
     let panStartX = 0;
     let panStartY = 0;
@@ -1503,7 +1512,7 @@
     let panLastTime = 0;
     let panVelX = 0;
     let panStartedAtStartEdge = false;
-    let panLockedAxis = null; // 'x' | 'y'
+    let panMoved = false;
 
     function startPan(clientX, clientY) {
       if (currentView !== 'projects' || isViewTransitioning || !activePanelId) return;
@@ -1514,7 +1523,7 @@
       panStartY = clientY;
       panLastTime = performance.now();
       panVelX = 0;
-      panLockedAxis = null;
+      panMoved = false;
       panStartedAtStartEdge = !p.zoomed && p.scrollOffset <= 1;
     }
 
@@ -1524,15 +1533,14 @@
       const dxTotal = clientX - panStartX;
       const dyTotal = clientY - panStartY;
 
-      if (!panLockedAxis && (Math.abs(dxTotal) > 8 || Math.abs(dyTotal) > 8)) {
-        panLockedAxis = Math.abs(dxTotal) >= Math.abs(dyTotal) ? 'x' : 'y';
+      if (Math.abs(dxTotal) > 6 || Math.abs(dyTotal) > 6) {
+        panMoved = true;
       }
 
-      if (panLockedAxis === 'y') {
-        if (!p.zoomed && dyTotal > 54) {
-          panActive = false;
-          switchView('about', true);
-        }
+      // Only trigger return to About on a deliberate almost-vertical downward swipe
+      if (!p.zoomed && dyTotal > 72 && Math.abs(dxTotal) < 28) {
+        panActive = false;
+        switchView('about', true);
         return;
       }
 
@@ -1545,7 +1553,7 @@
       panLastX = clientX;
       panLastTime = now;
 
-      if (panStartedAtStartEdge && dxTotal > 65 && !p.zoomed) {
+      if (panStartedAtStartEdge && dxTotal > 72 && Math.abs(dyTotal) < 42 && !p.zoomed) {
         panActive = false;
         switchView('about', true);
         return;
@@ -1559,6 +1567,10 @@
       if (!panActive || !activePanelId) return;
       panActive = false;
       const p = panels[activePanelId];
+      if (!panMoved && p.zoomed) {
+        toggleZoom();
+        return;
+      }
       let vx = -panVelX * 16; // initial px per frame
       if (Math.abs(vx) < 0.8) return;
 
@@ -1595,6 +1607,15 @@
 
     panelStage.addEventListener('touchend', endPan, { passive: true });
     panelStage.addEventListener('touchcancel', endPan, { passive: true });
+
+    panelStage.addEventListener('wheel', (e) => {
+      if (currentView !== 'projects' || !activePanelId) return;
+      e.preventDefault();
+      const p = panels[activePanelId];
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      p.scrollOffset += delta;
+      clampAndApplyPanel(p);
+    }, { passive: false });
 
     // Also allow mouse drag & wheel if someone tests mobile.html on desktop
     let mouseDownPan = false;
