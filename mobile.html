@@ -1300,8 +1300,8 @@
       const navRect = topNav.getBoundingClientRect();
       const topSafe = Math.max(108, navRect.bottom - layerRect.top + 2);
       const maxAllowed = Math.max(180, layerRect.width - 10);
-      // Skaliert an der breitesten Mobile-Type-Grafik (645px), damit KEIN type.png einzeln gekappt wird
-      const uniformScale = Math.min(0.75, maxAllowed / 645);
+      // Einheitlicher Massstab ueber alle type.pngs (15 % groesser, ohne einzelne Bilder abzuschneiden)
+      const uniformScale = Math.min(0.86, (maxAllowed / 645) * 1.15);
 
       let topCenterBottom = topSafe;
 
