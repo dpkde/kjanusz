@@ -465,7 +465,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.35s ease;
-      max-width: calc(100vw - 16px);
+      max-width: none;
       user-select: none;
     }
 
@@ -1299,8 +1299,9 @@
       const layerRect = projectsLayer.getBoundingClientRect();
       const navRect = topNav.getBoundingClientRect();
       const topSafe = Math.max(108, navRect.bottom - layerRect.top + 2);
-      const maxAllowed = Math.max(180, layerRect.width - 16);
-      const uniformScale = Math.min(0.84, (layerRect.width - 16) / 480);
+      const maxAllowed = Math.max(180, layerRect.width - 10);
+      // Skaliert an der breitesten Mobile-Type-Grafik (645px), damit KEIN type.png einzeln gekappt wird
+      const uniformScale = Math.min(0.75, maxAllowed / 645);
 
       let topCenterBottom = topSafe;
 
@@ -1314,7 +1315,7 @@
 
         const natW = el.naturalWidth || 0;
         const natH = el.naturalHeight || 0;
-        const targetW = natW ? Math.min(maxAllowed, natW * uniformScale) : maxAllowed;
+        const targetW = natW ? (natW * uniformScale) : maxAllowed;
         const renderedH = natW ? natH * (targetW / natW) : 0;
         el.style.width = targetW + 'px';
         el.style.left = '50%';
@@ -1334,7 +1335,7 @@
         el.style.transform = '';
 
         const natW = el.naturalWidth || 0;
-        const targetW = natW ? Math.min(maxAllowed, natW * uniformScale) : maxAllowed;
+        const targetW = natW ? (natW * uniformScale) : maxAllowed;
 
         if (anchor === 'stack-2') {
           el.style.width = targetW + 'px';
@@ -1556,7 +1557,7 @@
     }, { passive: false });
 
     // 2. Projects: NUR vertikales Wischen (Touch) / Mausrad scrollt das Panorama horizontal
-    const VERTICAL_PAN_MULTIPLIER = 2.4;
+    const VERTICAL_PAN_MULTIPLIER = 1.65;
     let panActive = false;
     let panStartY = 0;
     let panLastY = 0;
@@ -1585,11 +1586,12 @@
       if (Math.abs(clientY - panStartY) > 6) {
         panMoved = true;
       }
+      if (p.zoomed) return; // Bei geoeffneter Description Hintergrund-Scrollen sperren
       if (e && e.cancelable) e.preventDefault();
 
       const now = performance.now();
       const dt = Math.max(1, now - panLastTime);
-      const stepDy = (panLastY - clientY) * VERTICAL_PAN_MULTIPLIER; // Nach oben wischen => schneller nach rechts
+      const stepDy = (panLastY - clientY) * VERTICAL_PAN_MULTIPLIER;
       panVelY = stepDy / dt;
       panLastY = clientY;
       panLastTime = now;
@@ -1602,15 +1604,15 @@
       if (!panActive || !activePanelId) return;
       panActive = false;
       const p = panels[activePanelId];
-      if (!panMoved && p.zoomed) {
-        toggleZoom();
+      if (p.zoomed) {
+        if (!panMoved) toggleZoom();
         return;
       }
       let v = panVelY * 16;
       if (Math.abs(v) < 0.8) return;
 
       function glide() {
-        if (currentView !== 'projects' || activePanelId !== getKeyByPanel(p)) return;
+        if (currentView !== 'projects' || activePanelId !== getKeyByPanel(p) || p.zoomed) return;
         p.scrollOffset += v;
         const maxOff = getMaxScrollOffset(p);
         if (p.scrollOffset <= 0 || p.scrollOffset >= maxOff) {
@@ -1618,7 +1620,7 @@
           return;
         }
         clampAndApplyPanel(p);
-        v *= 0.935;
+        v *= 0.92;
         if (Math.abs(v) > 0.35) {
           inertiaRaf = requestAnimationFrame(glide);
         } else {
@@ -1647,13 +1649,14 @@
       endVerticalPan();
     }, { passive: true });
 
-    // Nur vertikales Mausrad/Trackpad scrollt horizontal
+    // Nur vertikales Mausrad/Trackpad scrollt horizontal (gesperrt bei geoeffneter Description)
     panelStage.addEventListener('wheel', (e) => {
       if (currentView !== 'projects' || !activePanelId) return;
+      const p = panels[activePanelId];
+      if (p.zoomed) return;
       if (Math.abs(e.deltaY) >= Math.abs(e.deltaX) && e.deltaY !== 0) {
         e.preventDefault();
-        const p = panels[activePanelId];
-        p.scrollOffset += e.deltaY * 1.6;
+        p.scrollOffset += e.deltaY * 1.2;
         clampAndApplyPanel(p);
       }
     }, { passive: false });
