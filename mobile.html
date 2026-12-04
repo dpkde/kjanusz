@@ -35,7 +35,7 @@
       --about-type-stretch-x: 1.12;
       --about-type-font-size: clamp(23px, 6.2vw, 29px);
 
-      --panel-bar-h: 74px;
+      --panel-bar-h: 92px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --view-slide-duration: 520ms;
@@ -415,7 +415,7 @@
     .mobile-digits-track {
       position: relative;
       height: var(--panel-bar-h);
-      width: min(94vw, calc(var(--panel-bar-h) * 720 / 182));
+      width: min(98vw, calc(var(--panel-bar-h) * 720 / 182));
       z-index: 2;
     }
 
@@ -440,6 +440,7 @@
       height: 100%;
       object-fit: contain;
       pointer-events: none;
+      transform: scale(1.12);
       transition: filter 0.14s ease, transform 0.1s ease;
     }
 
@@ -449,7 +450,7 @@
     }
 
     .m-num-btn.clicked img {
-      transform: scale(0.93);
+      transform: scale(1.04);
     }
 
     /* Type Layers inside Projects */
@@ -1147,7 +1148,6 @@
     const legalScrollEl = document.getElementById('legal-scroll');
 
     const ZOOM_SCALE = 1.45;
-    const TYPE_SCALE = 1.12;
 
     const panels = {
       btn1: {
@@ -1270,13 +1270,36 @@
 
       const layerRect = projectsLayer.getBoundingClientRect();
       const navRect = topNav.getBoundingClientRect();
-      const topSafe = Math.max(96, navRect.bottom - layerRect.top + 8);
-      const bottomSafe = 74; // cleanly above bottom arrow button
+      const topSafe = Math.max(114, navRect.bottom - layerRect.top + 8);
+      const bottomSafe = 86; // sauber ueber/neben dem groesseren Pfeil
+      const maxAllowed = Math.max(180, layerRect.width - 16);
+      const uniformScale = Math.min(0.68, (layerRect.width - 20) / 580);
 
       let topCenterBottom = topSafe;
 
+      // Pass 1: top-center zuerst, damit stack-2 exakt darunter landet (egal in welcher DOM-Reihenfolge)
+      panel.typeLayers.forEach((el) => {
+        if (el.dataset.anchor !== 'top-center') return;
+        el.style.top = '';
+        el.style.bottom = '';
+        el.style.left = '';
+        el.style.right = '';
+
+        const natW = el.naturalWidth || 0;
+        const natH = el.naturalHeight || 0;
+        const targetW = natW ? Math.min(maxAllowed, natW * uniformScale) : maxAllowed;
+        const renderedH = natW ? natH * (targetW / natW) : 0;
+        el.style.width = targetW + 'px';
+        el.style.left = '50%';
+        el.style.top = topSafe + 'px';
+        el.style.transform = 'translateX(-50%)';
+        topCenterBottom = topSafe + renderedH + 6;
+      });
+
+      // Pass 2: stack-2 und bottom-right im selben gleichmaessigen Massstab
       panel.typeLayers.forEach((el) => {
         const anchor = el.dataset.anchor;
+        if (anchor === 'top-center') return;
         el.style.top = '';
         el.style.bottom = '';
         el.style.left = '';
@@ -1284,25 +1307,14 @@
         el.style.transform = '';
 
         const natW = el.naturalWidth || 0;
-        const natH = el.naturalHeight || 0;
-        const maxAllowed = Math.max(180, layerRect.width - 24);
+        const targetW = natW ? Math.min(maxAllowed, natW * uniformScale) : maxAllowed;
 
-        if (anchor === 'top-center') {
-          const targetW = natW ? Math.min(maxAllowed, natW * TYPE_SCALE) : maxAllowed;
-          const renderedH = natW ? natH * (targetW / natW) : 0;
-          el.style.width = targetW + 'px';
-          el.style.left = '50%';
-          el.style.top = topSafe + 'px';
-          el.style.transform = 'translateX(-50%)';
-          topCenterBottom = topSafe + renderedH + 6;
-        } else if (anchor === 'stack-2') {
-          const targetW = natW ? Math.min(maxAllowed * 0.92, natW * TYPE_SCALE) : maxAllowed * 0.92;
+        if (anchor === 'stack-2') {
           el.style.width = targetW + 'px';
           el.style.left = '50%';
           el.style.top = topCenterBottom + 'px';
           el.style.transform = 'translateX(-50%)';
         } else if (anchor === 'bottom-right') {
-          const targetW = natW ? Math.min(maxAllowed * 0.9, natW * TYPE_SCALE) : maxAllowed * 0.9;
           el.style.width = targetW + 'px';
           el.style.right = '12px';
           el.style.bottom = bottomSafe + 'px';
