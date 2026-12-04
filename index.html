@@ -4,30 +4,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      if (location.search.indexOf('desktop=1') !== -1) return;
+      var ua = navigator.userAgent || '';
+      var isPhoneUA = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+      var isCoarse = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      var hasTouch = (navigator.maxTouchPoints || 0) > 0;
+      var minScreen = Math.min(window.screen.width || 9999, window.screen.height || 9999);
+      if (location.search.indexOf('mobile=1') !== -1 || isPhoneUA || (isCoarse && hasTouch && minScreen <= 600)) {
+        location.replace('mobile.html' + location.search + location.hash);
+      }
+    })();
+  </script>
   <meta name="robots" content="noai, noimageai">
   <meta name="tdm-reservation" content="1">
   <title>Portfolio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;1,700&family=Nunito:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;1,700&display=swap"
     rel="stylesheet">
 
-  <link rel="preload" as="image" href="images/landing_hintergrund.jpg">
-  <link rel="preload" as="image" href="images/me.png">
-  <link rel="preload" as="image" href="images/logo.png">
-  <link rel="preload" as="image" href="images/description_background.png">
-  <link rel="preload" as="image" href="images/X_CodeIndex.png">
-  <link rel="preload" as="image" href="images/X_TGFlyer.png">
-  <link rel="preload" as="image" href="images/X_Schriftbild.png">
-  <link rel="preload" as="image" href="images/X_Werkschau.png">
-  <link rel="preload" as="image" href="images/X_Echo.png">
-  <link rel="preload" as="image" href="images/projects.png">
-  <link rel="preload" as="image" href="images/projects_02.png">
-  <link rel="preload" as="image" href="images/about.png">
-  <link rel="preload" as="image" href="images/about_02.png">
-  <link rel="preload" as="image" href="images/legal_notes.png">
-  <link rel="preload" as="image" href="images/legal_notes_02.png">
+  <link rel="preload" as="image" href="images/landing_hintergrund.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="images/logo.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="images/me.webp">
+  <link rel="preload" as="image" href="images/description_background.webp">
+  <link rel="preload" as="image" href="images/X_CodeIndex.webp">
 
   <style>
     :root {
@@ -970,58 +974,58 @@
 <body>
 
   <div class="stage view-about">
-    <img src="images/hintergrund.png" class="bg-hintergrund" alt="Hintergrund">
+    <img src="images/hintergrund.webp" class="bg-hintergrund" alt="Hintergrund" decoding="async">
 
     <div class="landing-layer" id="landing-layer">
-      <img src="images/landing_hintergrund.jpg" class="panel-hintergrund landing-hintergrund active" id="landing-bg"
-        alt="Landingpage Hintergrund">
-      <img src="images/me.png" class="landing-portrait" id="landing-portrait" alt="K. Janusz Portrait">
-      <img src="images/X_CodeIndex.png" class="landing-dvd" id="landing-dvd" alt="" aria-hidden="true">
+      <img src="images/landing_hintergrund.webp" class="panel-hintergrund landing-hintergrund active" id="landing-bg"
+        alt="Landingpage Hintergrund" fetchpriority="high" decoding="async">
+      <img src="images/me.webp" class="landing-portrait" id="landing-portrait" alt="K. Janusz Portrait" decoding="async">
+      <img src="images/X_CodeIndex.webp" class="landing-dvd" id="landing-dvd" alt="" aria-hidden="true" decoding="async">
       <div class="landing-about-box" id="landing-about-box">
-        <img src="images/description_background.png" class="landing-about-bg" alt="" aria-hidden="true">
+        <img src="images/description_background.webp" class="landing-about-bg" alt="" aria-hidden="true" decoding="async">
         <p class="landing-about-text" lang="en">Hey there! I’m Kasper, a graphic designer based in Potsdam, Germany. In
           my practice I primarily focus on Editorial Design and Typography, with a tendency to experimental approaches.
           This website is a selection of my latest&nbsp;work.</p>
       </div>
-      <img src="images/logo.png" class="landing-logo" id="landing-logo" alt="K. Janusz Logo">
+      <img src="images/logo.webp" class="landing-logo" id="landing-logo" alt="K. Janusz Logo" fetchpriority="high" decoding="async">
     </div>
 
     <div class="projects-layer" id="projects-layer">
-      <img src="images/fragments.png" class="bg-fragments" alt="Fragmente">
+      <img src="images/fragments.webp" class="bg-fragments" alt="Fragmente" decoding="async">
 
-      <img src="images/1_hintergrund.png" class="panel-hintergrund" id="panel1-bg" alt="Projekt 1 Hintergrund">
-      <img src="images/2_hintergrund.png" class="panel-hintergrund" id="panel2-bg" alt="Projekt 2 Hintergrund">
-      <img src="images/3_hintergrund.png" class="panel-hintergrund" id="panel3-bg" alt="Projekt 3 Hintergrund">
-      <img src="images/4_hintergrund.png" class="panel-hintergrund" id="panel4-bg" alt="Projekt 4 Hintergrund">
-      <img src="images/5_hintergrund.png" class="panel-hintergrund" id="panel5-bg" alt="Projekt 5 Hintergrund">
+      <img data-src="images/1_hintergrund.webp" class="panel-hintergrund" id="panel1-bg" alt="Projekt 1 Hintergrund" decoding="async">
+      <img data-src="images/2_hintergrund.webp" class="panel-hintergrund" id="panel2-bg" alt="Projekt 2 Hintergrund" decoding="async">
+      <img data-src="images/3_hintergrund.webp" class="panel-hintergrund" id="panel3-bg" alt="Projekt 3 Hintergrund" decoding="async">
+      <img data-src="images/4_hintergrund.webp" class="panel-hintergrund" id="panel4-bg" alt="Projekt 4 Hintergrund" decoding="async">
+      <img data-src="images/5_hintergrund.webp" class="panel-hintergrund" id="panel5-bg" alt="Projekt 5 Hintergrund" decoding="async">
 
-      <img src="images/1_type_2.png" class="type-layer" id="type-1-2" data-panel="btn2" data-anchor="bottom-right"
-        alt="">
-      <img src="images/1_type_1.png" class="type-layer" id="type-1-1" data-panel="btn2" data-anchor="top-left" alt="">
+      <img data-src="images/1_type_2.webp" class="type-layer" id="type-1-2" data-panel="btn4" data-anchor="bottom-right"
+        alt="" decoding="async">
+      <img data-src="images/1_type_1.webp" class="type-layer" id="type-1-1" data-panel="btn4" data-anchor="top-left" alt="" decoding="async">
 
-      <img src="images/2_type_2.png" class="type-layer" id="type-2-2" data-panel="btn4" data-anchor="bottom-right"
-        alt="">
-      <img src="images/2_type_1.png" class="type-layer" id="type-2-1" data-panel="btn4" data-anchor="top-left" alt="">
+      <img data-src="images/2_type_2.webp" class="type-layer" id="type-2-2" data-panel="btn2" data-anchor="bottom-right"
+        alt="" decoding="async">
+      <img data-src="images/2_type_1.webp" class="type-layer" id="type-2-1" data-panel="btn2" data-anchor="top-left" alt="" decoding="async">
 
-      <img src="images/3_type_3.png" class="type-layer" id="type-3-3" data-panel="btn3" data-anchor="bottom-right"
-        alt="">
-      <img src="images/3_type_2.png" class="type-layer" id="type-3-2" data-panel="btn3" data-anchor="top-right" alt="">
-      <img src="images/3_type_1.png" class="type-layer" id="type-3-1" data-panel="btn3" data-anchor="top-left" alt="">
+      <img data-src="images/3_type_3.webp" class="type-layer" id="type-3-3" data-panel="btn3" data-anchor="bottom-right"
+        alt="" decoding="async">
+      <img data-src="images/3_type_2.webp" class="type-layer" id="type-3-2" data-panel="btn3" data-anchor="top-right" alt="" decoding="async">
+      <img data-src="images/3_type_1.webp" class="type-layer" id="type-3-1" data-panel="btn3" data-anchor="top-left" alt="" decoding="async">
 
-      <img src="images/4_type_3.png" class="type-layer" id="type-4-3" data-panel="btn5" data-anchor="bottom-right"
-        alt="">
-      <img src="images/4_type_2.png" class="type-layer" id="type-4-2" data-panel="btn5" data-anchor="below"
-        data-target="type-4-1" alt="">
-      <img src="images/4_type_1.png" class="type-layer" id="type-4-1" data-panel="btn5" data-anchor="top-left" alt="">
+      <img data-src="images/4_type_3.webp" class="type-layer" id="type-4-3" data-panel="btn5" data-anchor="bottom-right"
+        alt="" decoding="async">
+      <img data-src="images/4_type_2.webp" class="type-layer" id="type-4-2" data-panel="btn5" data-anchor="below"
+        data-target="type-4-1" alt="" decoding="async">
+      <img data-src="images/4_type_1.webp" class="type-layer" id="type-4-1" data-panel="btn5" data-anchor="top-left" alt="" decoding="async">
 
-      <img src="images/5_type_3.png" class="type-layer" id="type-5-3" data-panel="btn1" data-anchor="bottom-right"
-        alt="">
-      <img src="images/5_type_2.png" class="type-layer" id="type-5-2" data-panel="btn1" data-anchor="top-left" alt="">
-      <img src="images/5_type_1.png" class="type-layer" id="type-5-1" data-panel="btn1" data-anchor="top-center" alt="">
+      <img data-src="images/5_type_3.webp" class="type-layer" id="type-5-3" data-panel="btn1" data-anchor="bottom-right"
+        alt="" decoding="async">
+      <img data-src="images/5_type_2.webp" class="type-layer" id="type-5-2" data-panel="btn1" data-anchor="top-left" alt="" decoding="async">
+      <img data-src="images/5_type_1.webp" class="type-layer" id="type-5-1" data-panel="btn1" data-anchor="top-center" alt="" decoding="async">
 
       <div class="description-bg-clip" id="description-bg-clip">
-        <img src="images/description_background.png" class="description-bg-img" id="description-bg-img"
-          alt="Beschreibung Hintergrund">
+        <img src="images/description_background.webp" class="description-bg-img" id="description-bg-img"
+          alt="Beschreibung Hintergrund" decoding="async">
       </div>
 
       <div class="panel-description-clip" id="panel1-desc-clip">
@@ -1197,29 +1201,29 @@
         </div>
       </div>
 
-      <img src="images/panel.png" class="bg-panel" id="bg-panel-img" alt="Panel">
+      <img src="images/panel.webp" class="bg-panel" id="bg-panel-img" alt="Panel" decoding="async">
 
-      <img src="images/arrow.png" class="arrow-btn" id="arrow-btn" alt="Pfeil">
+      <img src="images/arrow.webp" class="arrow-btn" id="arrow-btn" alt="Pfeil" decoding="async">
 
-      <button class="number-btn" id="btn1" data-normal="images/1.png" data-clicked="images/1.1.png">
-        <img src="images/1.png" alt="Projekt 1">
+      <button class="number-btn" id="btn1" data-normal="images/1.webp" data-clicked="images/1.1.webp">
+        <img src="images/1.webp" alt="Projekt 1" decoding="async">
       </button>
-      <button class="number-btn" id="btn2" data-normal="images/2.png" data-clicked="images/2.1.png">
-        <img src="images/2.png" alt="Projekt 2">
+      <button class="number-btn" id="btn2" data-normal="images/2.webp" data-clicked="images/2.1.webp">
+        <img src="images/2.webp" alt="Projekt 2" decoding="async">
       </button>
-      <button class="number-btn" id="btn3" data-normal="images/3.png" data-clicked="images/3.1.png">
-        <img src="images/3.png" alt="Projekt 3">
+      <button class="number-btn" id="btn3" data-normal="images/3.webp" data-clicked="images/3.1.webp">
+        <img src="images/3.webp" alt="Projekt 3" decoding="async">
       </button>
-      <button class="number-btn" id="btn4" data-normal="images/4.png" data-clicked="images/4.1.png">
-        <img src="images/4.png" alt="Projekt 4">
+      <button class="number-btn" id="btn4" data-normal="images/4.webp" data-clicked="images/4.1.webp">
+        <img src="images/4.webp" alt="Projekt 4" decoding="async">
       </button>
-      <button class="number-btn" id="btn5" data-normal="images/5.png" data-clicked="images/5.1.png">
-        <img src="images/5.png" alt="Projekt 5">
+      <button class="number-btn" id="btn5" data-normal="images/5.webp" data-clicked="images/5.1.webp">
+        <img src="images/5.webp" alt="Projekt 5" decoding="async">
       </button>
     </div>
 
     <div class="legal-layer" id="legal-layer">
-      <img src="images/description_background.png" class="legal-bg" alt="" aria-hidden="true">
+      <img src="images/description_background.webp" class="legal-bg" alt="" aria-hidden="true" decoding="async">
       <div class="legal-scroll" id="legal-scroll" lang="en">
         <div class="legal-grid">
           <div class="legal-left">
@@ -1333,16 +1337,16 @@
 
     <nav class="top-nav" aria-label="Navigation">
       <button class="nav-btn nav-btn-about" id="btn-about" type="button" aria-label="About">
-        <img src="images/about.png" class="nav-img nav-img-normal" alt="About">
-        <img src="images/about_02.png" class="nav-img nav-img-active" alt="" aria-hidden="true">
+        <img src="images/about.webp" class="nav-img nav-img-normal" alt="About" decoding="async">
+        <img src="images/about_02.webp" class="nav-img nav-img-active" alt="" aria-hidden="true" decoding="async">
       </button>
       <button class="nav-btn nav-btn-projects" id="btn-projects" type="button" aria-label="Projects">
-        <img src="images/projects.png" class="nav-img nav-img-normal" alt="Projects">
-        <img src="images/projects_02.png" class="nav-img nav-img-active" alt="" aria-hidden="true">
+        <img src="images/projects.webp" class="nav-img nav-img-normal" alt="Projects" decoding="async">
+        <img src="images/projects_02.webp" class="nav-img nav-img-active" alt="" aria-hidden="true" decoding="async">
       </button>
       <button class="nav-btn nav-btn-legal" id="btn-legal-notes" type="button" aria-label="Legal Notes">
-        <img src="images/legal_notes.png" class="nav-img nav-img-normal" alt="Legal Notes">
-        <img src="images/legal_notes_02.png" class="nav-img nav-img-active" alt="" aria-hidden="true">
+        <img src="images/legal_notes.webp" class="nav-img nav-img-normal" alt="Legal Notes" decoding="async">
+        <img src="images/legal_notes_02.webp" class="nav-img nav-img-active" alt="" aria-hidden="true" decoding="async">
       </button>
     </nav>
   </div>
@@ -1384,9 +1388,9 @@
       document.documentElement.style.setProperty('--desc-text-glow', DESC_TEXT_GLOW);
     }
 
-    // Skalierung des description_background.png (1.0 = natuerliche Groesse,
+    // Skalierung des description_background.webp (1.0 = natuerliche Groesse,
     // kleiner = Bild wird verkleinert). Hier anpassen um die Groesse zu aendern.
-    const DESC_BG_SCALE = 0.21;
+    const DESC_BG_SCALE = 0.525;
 
     // ---- Desktop-Beschreibung: Versatz ab DESCRIPTION_TOP_RATIO ----
     // Zusaetzlicher Versatz (px) fuer description_background.png im Desktop.
@@ -1438,9 +1442,9 @@
     // im Mobile-Layout. Erhoehen falls das Hintergrundbild zu weit oben erscheint.
     const MOBILE_DESC_BG_EXTRA_TOP_PX = 50;
 
-    // Skalierung des description_background.png im MOBILE-Layout.
+    // Skalierung des description_background.webp im MOBILE-Layout.
     // Unabhaengig von DESC_BG_SCALE einstellbar.
-    const MOBILE_DESC_BG_SCALE = 0.21;
+    const MOBILE_DESC_BG_SCALE = 0.525;
 
     // Zusaetzlicher Versatz (px) nach unten fuer den Description-TEXT
     // im Mobile-Layout (unabhaengig vom Hintergrundbild einstellbar).
@@ -1482,7 +1486,7 @@
 
     function getDescBgScale() {
       const baseScale = isMobileLayout() ? MOBILE_DESC_BG_SCALE : DESC_BG_SCALE;
-      const natW = descBgImg.naturalWidth || 6955;
+      const natW = descBgImg.naturalWidth || 2782;
       const stageW = stage.getBoundingClientRect().width;
       return Math.max(baseScale, stageW / natW);
     }
@@ -1504,10 +1508,10 @@
         extra: []
       },
       btn2: {
-        bg: document.getElementById('panel1-bg'),
+        bg: document.getElementById('panel2-bg'),
         typeLayers: document.querySelectorAll('.type-layer[data-panel="btn2"]'),
-        clip: document.getElementById('panel1-desc-clip'),
-        description: document.getElementById('panel1-description'),
+        clip: document.getElementById('panel2-desc-clip'),
+        description: document.getElementById('panel2-description'),
         scrollOffset: 0,
         descScrollOffset: 0,
         active: false,
@@ -1526,10 +1530,10 @@
         extra: []
       },
       btn4: {
-        bg: document.getElementById('panel2-bg'),
+        bg: document.getElementById('panel1-bg'),
         typeLayers: document.querySelectorAll('.type-layer[data-panel="btn4"]'),
-        clip: document.getElementById('panel2-desc-clip'),
-        description: document.getElementById('panel2-description'),
+        clip: document.getElementById('panel1-desc-clip'),
+        description: document.getElementById('panel1-description'),
         scrollOffset: 0,
         descScrollOffset: 0,
         active: false,
@@ -2167,7 +2171,56 @@
       setTimeout(() => descBgImg.classList.remove('sliding'), ZOOM_DURATION);
     }
 
+    function ensureImageLoaded(img) {
+      if (!img || !img.dataset || !img.dataset.src || img.dataset.loaded === '1') return;
+      img.dataset.loaded = '1';
+      img.src = img.dataset.src;
+    }
+
+    function loadPanelAssets(btnId) {
+      const panel = panels[btnId];
+      if (!panel) return;
+      if (panel.bg) {
+        if (!panel.bg.dataset.transformBound) {
+          panel.bg.dataset.transformBound = '1';
+          panel.bg.addEventListener('load', () => {
+            if (panel.active) {
+              applyPanelTransform(panel);
+              layoutMobileBackgrounds();
+            }
+          });
+        }
+        ensureImageLoaded(panel.bg);
+      }
+      panel.typeLayers.forEach((el) => ensureImageLoaded(el));
+    }
+
+    function warmUpRemainingPanels() {
+      const order = ['btn1', 'btn2', 'btn3', 'btn4', 'btn5'];
+      let idx = 0;
+      function loadNext() {
+        while (idx < order.length) {
+          const id = order[idx++];
+          const panel = panels[id];
+          if (panel && panel.bg && panel.bg.dataset.loaded !== '1') {
+            loadPanelAssets(id);
+            setTimeout(loadNext, 180);
+            return;
+          }
+        }
+      }
+      loadNext();
+    }
+
+    window.addEventListener('load', () => {
+      const schedule = window.requestIdleCallback
+        ? (fn) => window.requestIdleCallback(fn, { timeout: 1500 })
+        : (fn) => setTimeout(fn, 600);
+      schedule(warmUpRemainingPanels);
+    });
+
     function activatePanelFor(btnId) {
+      loadPanelAssets(btnId);
       let previousWasZoomed = false;
       Object.keys(panels).forEach((id) => {
         if (id !== btnId && panels[id].active) {
@@ -2728,11 +2781,11 @@
       if (!landingDvdEl) return;
 
       const DVD_SOURCES = [
-        'images/X_CodeIndex.png',
-        'images/X_TGFlyer.png',
-        'images/X_Schriftbild.png',
-        'images/X_Werkschau.png',
-        'images/X_Echo.png'
+        'images/X_CodeIndex.webp',
+        'images/X_TGFlyer.webp',
+        'images/X_Schriftbild.webp',
+        'images/X_Werkschau.webp',
+        'images/X_Echo.webp'
       ];
 
       function computeOpaqueInsets(img) {
@@ -2935,7 +2988,7 @@
       let mouseY = window.innerHeight / 2;
 
       const mainCursor = document.createElement('img');
-      mainCursor.src = 'images/maus.png';
+      mainCursor.src = 'images/maus.webp';
       mainCursor.className = 'cursor-main';
       document.body.appendChild(mainCursor);
 
@@ -2949,7 +3002,7 @@
 
       for (let i = 1; i <= TRAIL_COUNT; i++) {
         const el = document.createElement('img');
-        el.src = 'images/maus.png';
+        el.src = 'images/maus.webp';
         el.className = 'cursor-trail';
 
         const t = i / TRAIL_COUNT;

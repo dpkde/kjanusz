@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>
+    if (location.search.indexOf('desktop=1') !== -1) {
+      location.replace('index.html' + location.search + location.hash);
+    }
+  </script>
+  <meta name="robots" content="noai, noimageai">
+  <meta name="tdm-reservation" content="1">
+  <title>Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+
+  <link rel="preload" as="image" href="images/mobile/landing_hintergrund.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="images/mobile/logo.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="images/mobile/me.webp">
+  <link rel="preload" as="image" href="images/mobile/description_background.webp">
+  <link rel="preload" as="image" href="images/mobile/X_CodeIndex.webp">
+
+  <style>
+    :root {
+      --desc-text-color: #787878;
+      --desc-text-outline: #4aff36;
+      --desc-stretch-x: 1.18;
+      --desc-font-size: clamp(16px, 4.3vw, 21px);
+
+      --about-type-fill: #787878;
+      --about-type-outline: #4aff36;
+      --about-type-stretch-x: 1.16;
+      --about-type-font-size: clamp(16px, 4.3vw, 22px);
+
+      --panel-bar-h: 74px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --view-slide-duration: 520ms;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* 8-direction outline: crisp on phones without 24-shadow GPU stalls */
+    .neon-type {
+      font-family: 'Helvetica Neue', Helvetica, 'Archivo', Arial, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      word-spacing: 0.12em;
+      color: var(--desc-text-color);
+      transform: scaleX(var(--desc-stretch-x));
+      transform-origin: left top;
+      text-shadow:
+        0.09em 0 0.015em var(--desc-text-outline),
+        0.065em 0.065em 0.015em var(--desc-text-outline),
+        0 0.09em 0.015em var(--desc-text-outline),
+        -0.065em 0.065em 0.015em var(--desc-text-outline),
+        -0.09em 0 0.015em var(--desc-text-outline),
+        -0.065em -0.065em 0.015em var(--desc-text-outline),
+        0 -0.09em 0.015em var(--desc-text-outline),
+        0.065em -0.065em 0.015em var(--desc-text-outline);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000;
+      touch-action: none;
+    }
+
+    .bg-hintergrund {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* ---- Navigation ---- */
+    .top-nav {
+      position: absolute;
+      top: calc(12px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 120;
+      max-width: calc(100vw - 20px);
+      transition: top 0.35s ease;
+    }
+
+    .stage.view-projects .top-nav {
+      top: calc(var(--panel-bar-h) + var(--safe-top) + 6px);
+      gap: 8px;
+    }
+
+    .nav-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      user-select: none;
+      outline: none;
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nav-btn::after {
+      content: '';
+      position: absolute;
+      inset: -8px -5px;
+    }
+
+    .nav-btn:active,
+    .nav-btn.clicked {
+      transform: scale(0.92);
+    }
+
+    .nav-btn .nav-img {
+      display: block;
+      height: 100%;
+      width: auto;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .nav-btn .nav-img-normal {
+      opacity: 1;
+      transition: opacity 0.12s ease;
+    }
+
+    .nav-btn .nav-img-active {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .nav-btn.selected .nav-img-normal,
+    .nav-btn.clicked .nav-img-normal {
+      opacity: 0;
+    }
+
+    .nav-btn.selected .nav-img-active,
+    .nav-btn.clicked .nav-img-active {
+      opacity: 1;
+    }
+
+    .nav-btn-about {
+      height: 29px;
+    }
+
+    .nav-btn-projects {
+      height: 31px;
+      margin-top: 8px;
+    }
+
+    .nav-btn-legal {
+      height: 43px;
+    }
+
+    /* ---- Layers ---- */
+    .landing-layer,
+    .projects-layer,
+    .legal-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .landing-layer {
+      z-index: 30;
+      pointer-events: none;
+      transition: transform var(--view-slide-duration) cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .stage.view-about .landing-layer {
+      pointer-events: auto;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .stage.view-projects .landing-layer:not(.is-leaving),
+    .stage.view-legal .landing-layer:not(.is-leaving) {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .landing-hintergrund {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .landing-portrait {
+      position: absolute;
+      bottom: 0;
+      left: 52%;
+      transform: translateX(-35%);
+      height: min(68dvh, 520px);
+      width: auto;
+      z-index: 3;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .landing-dvd {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: clamp(82px, 15dvh, 132px);
+      width: auto;
+      z-index: 4;
+      pointer-events: none;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .landing-logo {
+      position: absolute;
+      top: calc(62px + var(--safe-top));
+      left: 16px;
+      width: calc(100vw - 32px);
+      height: auto;
+      z-index: 6;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .landing-about-box {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 16px calc(16px + var(--safe-bottom));
+      overflow: hidden;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .landing-about-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: max(920px, 100%);
+      height: auto;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .landing-about-text {
+      position: relative;
+      z-index: 1;
+      width: calc(100% / var(--about-type-stretch-x));
+      transform: scaleX(var(--about-type-stretch-x));
+      transform-origin: left top;
+      font-family: 'Helvetica Neue', Helvetica, 'Archivo', Arial, sans-serif;
+      font-weight: 700;
+      font-size: var(--about-type-font-size);
+      line-height: 1.09;
+      letter-spacing: -0.02em;
+      word-spacing: 0.1em;
+      color: var(--about-type-fill);
+      -webkit-hyphens: auto;
+      hyphens: auto;
+      user-select: none;
+      text-shadow:
+        0.09em 0 0.015em var(--about-type-outline),
+        0.065em 0.065em 0.015em var(--about-type-outline),
+        0 0.09em 0.015em var(--about-type-outline),
+        -0.065em 0.065em 0.015em var(--about-type-outline),
+        -0.09em 0 0.015em var(--about-type-outline),
+        -0.065em -0.065em 0.015em var(--about-type-outline),
+        0 -0.09em 0.015em var(--about-type-outline),
+        0.065em -0.065em 0.015em var(--about-type-outline);
+    }
+
+    /* ---- Projects Layer ---- */
+    .projects-layer {
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: transform var(--view-slide-duration) cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .stage.view-projects .projects-layer,
+    .projects-layer.is-leaving {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .stage.view-projects .projects-layer {
+      pointer-events: auto;
+    }
+
+    .bg-fragments {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .panel-stage {
+      position: absolute;
+      top: calc(var(--panel-bar-h) + var(--safe-top) - 10px);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .panel-hintergrund {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform-origin: top left;
+      transition: opacity 0.35s ease;
+      will-change: transform;
+    }
+
+    .panel-hintergrund.active {
+      opacity: 1;
+    }
+
+    .panel-hintergrund.zooming {
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Top Panel Bar & Numbers */
+    .mobile-panel-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: calc(var(--panel-bar-h) + var(--safe-top));
+      padding-top: var(--safe-top);
+      z-index: 60;
+      pointer-events: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .mobile-panel-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .mobile-digits-track {
+      position: relative;
+      height: var(--panel-bar-h);
+      width: min(94vw, calc(var(--panel-bar-h) * 720 / 182));
+      z-index: 2;
+    }
+
+    .m-num-btn {
+      position: absolute;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: block;
+    }
+
+    .m-num-btn::after {
+      content: '';
+      position: absolute;
+      inset: -8px -2px;
+    }
+
+    .m-num-btn img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+
+    .m-num-btn.selected img,
+    .m-num-btn.clicked img {
+      filter: invert(1) brightness(1.5);
+    }
+
+    .m-num-btn.clicked img {
+      transform: scale(0.93);
+    }
+
+    /* Type Layers inside Projects */
+    .type-layer {
+      position: absolute;
+      height: auto;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      max-width: calc(100vw - 28px);
+      user-select: none;
+    }
+
+    .type-layer.active {
+      opacity: 1;
+    }
+
+    /* Arrow button */
+    .arrow-btn {
+      position: absolute;
+      left: 50%;
+      bottom: calc(16px + var(--safe-bottom));
+      height: 54px;
+      width: auto;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) rotate(0deg);
+      transition: opacity 0.35s ease, bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .arrow-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .projects-layer.is-zoomed .arrow-btn {
+      bottom: calc(52dvh + 10px);
+      transform: translateX(-50%) rotate(180deg);
+    }
+
+    /* Description Drawer */
+    .desc-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54dvh;
+      z-index: 50;
+      pointer-events: none;
+      transform: translateY(100%);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .projects-layer.is-zoomed .desc-sheet {
+      transform: translateY(0%);
+      pointer-events: auto;
+    }
+
+    .desc-sheet-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: max(100vw, 760px);
+      height: auto;
+      min-height: 100%;
+      object-fit: cover;
+      object-position: left top;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .desc-scroll {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 36px 18px calc(32px + var(--safe-bottom));
+      mask-image: linear-gradient(to bottom, transparent 0%, black 12%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%);
+    }
+
+    .panel-description {
+      display: none;
+    }
+
+    .panel-description.active {
+      display: block;
+    }
+
+    .desc-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .desc-about {
+      order: 1;
+    }
+
+    .desc-data {
+      order: 2;
+      border-top: 2px solid var(--desc-text-color);
+      padding-top: 22px;
+    }
+
+    .desc-heading {
+      margin: 0 0 12px 0;
+      font-size: var(--desc-font-size);
+      line-height: 1.1;
+      font-style: italic;
+      width: calc(100% / var(--desc-stretch-x));
+    }
+
+    .desc-list {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 18px;
+      row-gap: 6px;
+      font-size: var(--desc-font-size);
+      line-height: 1.15;
+      width: calc(100% / var(--desc-stretch-x));
+    }
+
+    .desc-list dt,
+    .desc-list dd {
+      margin: 0;
+    }
+
+    .desc-list dt {
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    .desc-list dd {
+      overflow-wrap: anywhere;
+    }
+
+    .desc-links {
+      margin: 14px 0 0 0;
+      font-size: var(--desc-font-size);
+      line-height: 1.25;
+      width: calc(100% / var(--desc-stretch-x));
+    }
+
+    .desc-links a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .desc-about p {
+      margin: 0;
+      width: calc(100% / var(--desc-stretch-x));
+      font-size: var(--desc-font-size);
+      line-height: 1.14;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+    }
+
+    .desc-about em {
+      font-style: italic;
+    }
+
+    /* ---- Legal Notes Layer ---- */
+    .legal-layer {
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .stage.view-legal .legal-layer {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .legal-bg {
+      position: absolute;
+      top: -4%;
+      left: 0;
+      width: 100%;
+      height: 104%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+    }
+
+    .legal-scroll {
+      position: absolute;
+      top: calc(74px + var(--safe-top));
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 18px 18px calc(48px + var(--safe-bottom));
+      z-index: 1;
+    }
+
+    .legal-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .legal-left,
+    .legal-right {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .legal-right {
+      border-top: 2px solid var(--desc-text-color);
+      padding-top: 24px;
+    }
+
+    .legal-section h3 {
+      margin: 0 0 10px 0;
+      font-size: var(--desc-font-size);
+      line-height: 1.12;
+      font-style: italic;
+      width: calc(100% / var(--desc-stretch-x));
+    }
+
+    .legal-section p {
+      margin: 0 0 10px 0;
+      font-size: var(--desc-font-size);
+      line-height: 1.16;
+      width: calc(100% / var(--desc-stretch-x));
+      overflow-wrap: anywhere;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+    }
+
+    .legal-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .legal-section a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage view-about" id="stage">
+    <img src="images/mobile/hintergrund.webp" class="bg-hintergrund" alt="Hintergrund" decoding="async">
+
+    <!-- ABOUT / LANDINGPAGE -->
+    <div class="landing-layer" id="landing-layer">
+      <img src="images/mobile/landing_hintergrund.webp" class="landing-hintergrund" id="landing-bg"
+        alt="Landingpage Hintergrund" fetchpriority="high" decoding="async">
+      <img src="images/mobile/me.webp" class="landing-portrait" id="landing-portrait" alt="K. Janusz Portrait"
+        decoding="async">
+      <img src="images/mobile/X_CodeIndex.webp" class="landing-dvd" id="landing-dvd" alt="" aria-hidden="true"
+        decoding="async">
+      <div class="landing-about-box" id="landing-about-box">
+        <img src="images/mobile/description_background.webp" class="landing-about-bg" alt="" aria-hidden="true"
+          decoding="async">
+        <p class="landing-about-text" lang="en">Hey there! I’m Kasper, a graphic designer based in Potsdam, Germany. In
+          my practice I primarily focus on Editorial Design and Typography, with a tendency to experimental approaches.
+          This website is a selection of my latest&nbsp;work.</p>
+      </div>
+      <img src="images/mobile/logo.webp" class="landing-logo" id="landing-logo" alt="K. Janusz Logo"
+        fetchpriority="high" decoding="async">
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="projects-layer" id="projects-layer">
+      <img data-src="images/mobile/fragments.webp" class="bg-fragments" id="bg-fragments" alt="Fragmente"
+        decoding="async">
+
+      <div class="mobile-panel-bar" id="mobile-panel-bar">
+        <img data-src="images/mobile/panel.webp" class="mobile-panel-bg" id="mobile-panel-bg" alt="Panel" decoding="async">
+        <div class="mobile-digits-track">
+          <button class="m-num-btn" id="btn1" type="button" aria-label="Projekt 1"
+            data-normal="images/mobile/1.webp" data-clicked="images/mobile/1.1.webp"
+            style="left: 0.556%; top: 9.89%; width: 19.028%; height: 65.385%;">
+            <img data-src="images/mobile/1.webp" alt="Projekt 1" decoding="async">
+          </button>
+          <button class="m-num-btn" id="btn2" type="button" aria-label="Projekt 2"
+            data-normal="images/mobile/2.webp" data-clicked="images/mobile/2.1.webp"
+            style="left: 19.028%; top: 9.89%; width: 20.0%; height: 65.385%;">
+            <img data-src="images/mobile/2.webp" alt="Projekt 2" decoding="async">
+          </button>
+          <button class="m-num-btn" id="btn3" type="button" aria-label="Projekt 3"
+            data-normal="images/mobile/3.webp" data-clicked="images/mobile/3.1.webp"
+            style="left: 38.194%; top: 9.341%; width: 21.528%; height: 65.934%;">
+            <img data-src="images/mobile/3.webp" alt="Projekt 3" decoding="async">
+          </button>
+          <button class="m-num-btn" id="btn4" type="button" aria-label="Projekt 4"
+            data-normal="images/mobile/4.webp" data-clicked="images/mobile/4.1.webp"
+            style="left: 58.472%; top: 9.89%; width: 21.389%; height: 65.385%;">
+            <img data-src="images/mobile/4.webp" alt="Projekt 4" decoding="async">
+          </button>
+          <button class="m-num-btn" id="btn5" type="button" aria-label="Projekt 5"
+            data-normal="images/mobile/5.webp" data-clicked="images/mobile/5.1.webp"
+            style="left: 80.278%; top: 9.341%; width: 19.167%; height: 65.934%;">
+            <img data-src="images/mobile/5.webp" alt="Projekt 5" decoding="async">
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-stage" id="panel-stage">
+        <img data-src="images/mobile/1_hintergrund.webp" class="panel-hintergrund" id="panel1-bg"
+          alt="Projekt 4 Hintergrund" decoding="async">
+        <img data-src="images/mobile/2_hintergrund.webp" class="panel-hintergrund" id="panel2-bg"
+          alt="Projekt 2 Hintergrund" decoding="async">
+        <img data-src="images/mobile/3_hintergrund.webp" class="panel-hintergrund" id="panel3-bg"
+          alt="Projekt 3 Hintergrund" decoding="async">
+        <img data-src="images/mobile/4_hintergrund.webp" class="panel-hintergrund" id="panel4-bg"
+          alt="Projekt 5 Hintergrund" decoding="async">
+        <img data-src="images/mobile/5_hintergrund.webp" class="panel-hintergrund" id="panel5-bg"
+          alt="Projekt 1 Hintergrund" decoding="async">
+
+        <!-- Type layers -->
+        <img data-src="images/mobile/1_type_2.webp" class="type-layer" id="type-1-2" data-panel="btn4"
+          data-anchor="bottom-right" alt="" decoding="async">
+        <img data-src="images/mobile/1_type_1.webp" class="type-layer" id="type-1-1" data-panel="btn4"
+          data-anchor="top-center" alt="" decoding="async">
+
+        <img data-src="images/mobile/2_type_2.webp" class="type-layer" id="type-2-2" data-panel="btn2"
+          data-anchor="bottom-right" alt="" decoding="async">
+        <img data-src="images/mobile/2_type_1.webp" class="type-layer" id="type-2-1" data-panel="btn2"
+          data-anchor="top-center" alt="" decoding="async">
+
+        <img data-src="images/mobile/3_type_3.webp" class="type-layer" id="type-3-3" data-panel="btn3"
+          data-anchor="bottom-right" alt="" decoding="async">
+        <img data-src="images/mobile/3_type_2.webp" class="type-layer" id="type-3-2" data-panel="btn3"
+          data-anchor="stack-2" data-primary="type-3-1" alt="" decoding="async">
+        <img data-src="images/mobile/3_type_1.webp" class="type-layer" id="type-3-1" data-panel="btn3"
+          data-anchor="top-center" alt="" decoding="async">
+
+        <img data-src="images/mobile/4_type_3.webp" class="type-layer" id="type-4-3" data-panel="btn5"
+          data-anchor="bottom-right" alt="" decoding="async">
+        <img data-src="images/mobile/4_type_2.webp" class="type-layer" id="type-4-2" data-panel="btn5"
+          data-anchor="stack-2" data-primary="type-4-1" alt="" decoding="async">
+        <img data-src="images/mobile/4_type_1.webp" class="type-layer" id="type-4-1" data-panel="btn5"
+          data-anchor="top-center" alt="" decoding="async">
+
+        <img data-src="images/mobile/5_type_3.webp" class="type-layer" id="type-5-3" data-panel="btn1"
+          data-anchor="bottom-right" alt="" decoding="async">
+        <img data-src="images/mobile/5_type_2.webp" class="type-layer" id="type-5-2" data-panel="btn1"
+          data-anchor="stack-2" data-primary="type-5-1" alt="" decoding="async">
+        <img data-src="images/mobile/5_type_1.webp" class="type-layer" id="type-5-1" data-panel="btn1"
+          data-anchor="top-center" alt="" decoding="async">
+      </div>
+
+      <img data-src="images/mobile/arrow.webp" class="arrow-btn" id="arrow-btn" alt="Beschreibung öffnen" decoding="async">
+
+      <div class="desc-sheet" id="desc-sheet">
+        <img src="images/mobile/description_background.webp" class="desc-sheet-bg" alt="" aria-hidden="true"
+          decoding="async">
+        <div class="desc-scroll" id="desc-scroll">
+
+          <!-- Panel 1: TG Flyer (btn4) -->
+          <div class="panel-description" id="panel1-description">
+            <div class="desc-grid">
+              <div class="desc-col desc-data">
+                <h3 class="desc-heading neon-type">Data:</h3>
+                <dl class="desc-list neon-type">
+                  <dt>Date:</dt>
+                  <dd>December 2025</dd>
+                  <dt>Type:</dt>
+                  <dd>Flyer</dd>
+                  <dt>Scale:</dt>
+                  <dd>A4</dd>
+                  <dt>Print:</dt>
+                  <dd>Laser Print</dd>
+                  <dt>Client:</dt>
+                  <dd>Töchter Gottes</dd>
+                </dl>
+              </div>
+              <div class="desc-col desc-about" lang="en">
+                <h3 class="desc-heading neon-type">About the project:</h3>
+                <p class="neon-type">
+                  This is a small project I did for the Stuttgart based, polish/german
+                  punk band <em>Töchter Gottes</em>. For advertising themselves in
+                  Germany and Poland this bilingual Flyer was designed as an
+                  elaborated business card.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Werkschau (btn2) -->
+          <div class="panel-description" id="panel2-description">
+            <div class="desc-grid">
+              <div class="desc-col desc-data">
+                <h3 class="desc-heading neon-type">Data:</h3>
+                <dl class="desc-list neon-type">
+                  <dt>Date:</dt>
+                  <dd>Summer 2026</dd>
+                  <dt>Type:</dt>
+                  <dd>Poster, Floorplan</dd>
+                  <dt>Scale:</dt>
+                  <dd>A2, A4</dd>
+                  <dt>Print:</dt>
+                  <dd>Fine Art Print</dd>
+                  <dt>Client:</dt>
+                  <dd>Student Project (FH;P)</dd>
+                </dl>
+                <p class="desc-links neon-type">
+                  <a href="https://youtu.be/EQDixo7wzbI" target="_blank"
+                    rel="noopener">https://youtu.be/EQDixo7wzbI</a><br>
+                  <a href="https://youtu.be/ofvkiEp071Y" target="_blank"
+                    rel="noopener">https://youtu.be/ofvkiEp071Y</a>
+                </p>
+              </div>
+              <div class="desc-col desc-about" lang="en">
+                <h3 class="desc-heading neon-type">About the project:</h3>
+                <p class="neon-type">
+                  This project curates the <em>Werkschau</em> of the University of
+                  Applied Sciences Potsdam. The concept behind the campaign was to
+                  create an actual hotline with jingles and students answering the
+                  phone. The visual identity was applied onto a main poster, one
+                  advertising the party, floorplans, foil for the fassade, as well
+                  as animations for Instagram.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Schriftbild (btn3) -->
+          <div class="panel-description" id="panel3-description">
+            <div class="desc-grid">
+              <div class="desc-col desc-data">
+                <h3 class="desc-heading neon-type">Data:</h3>
+                <dl class="desc-list neon-type">
+                  <dt>Date:</dt>
+                  <dd>Winter 2024/2025</dd>
+                  <dt>Collabs:</dt>
+                  <dd>Leo M. Mertens, Tu Linh Tran</dd>
+                  <dt>Type:</dt>
+                  <dd>Book (264 pages)</dd>
+                  <dt>Scale:</dt>
+                  <dd>218 x 269 mm</dd>
+                  <dt>Print:</dt>
+                  <dd>Laser Print</dd>
+                  <dt>Client:</dt>
+                  <dd>Student Project (FH;P)</dd>
+                </dl>
+              </div>
+              <div class="desc-col desc-about" lang="en">
+                <h3 class="desc-heading neon-type">About the project:</h3>
+                <p class="neon-type">
+                  This book curates experimental typography by Leo M. Mertens, Tu
+                  Linh Tran and myself. The artworks were designed over the course
+                  of a semester and were done by a variety of analogue techniques
+                  such as charcoal-, coloured pencil- or markerdrawing. Visually we
+                  examine many different subjects such as order and chaos, flattened
+                  text or even artificial intelligence vs. humans.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 4: Echo (btn5) -->
+          <div class="panel-description" id="panel4-description">
+            <div class="desc-grid">
+              <div class="desc-col desc-data">
+                <h3 class="desc-heading neon-type">Data:</h3>
+                <dl class="desc-list neon-type">
+                  <dt>Date:</dt>
+                  <dd>Winter 2025/2026</dd>
+                  <dt>Collabs:</dt>
+                  <dd>Alexander Pavlenkov</dd>
+                  <dt>Type:</dt>
+                  <dd>Book (144 pages)</dd>
+                  <dt>Scale:</dt>
+                  <dd>170 x 240 mm</dd>
+                  <dt>Print:</dt>
+                  <dd>Laser Print, Screen Print</dd>
+                  <dt>Client:</dt>
+                  <dd>Student Project (FH;P)</dd>
+                </dl>
+              </div>
+              <div class="desc-col desc-about" lang="en">
+                <h3 class="desc-heading neon-type">About the project:</h3>
+                <p class="neon-type">
+                  This project was raised from an experience Alexander Pavlenkov and
+                  myself shared many times. Both of us have a slavic background and
+                  recognised similar patterns in our mother tongues. To further
+                  examine this phenomenon we tried translating a variety of text
+                  material acoustically from one to another. The results were
+                  curated and visualized in this book.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 5: Code Index (btn1) -->
+          <div class="panel-description" id="panel5-description">
+            <div class="desc-grid">
+              <div class="desc-col desc-data">
+                <h3 class="desc-heading neon-type">Data:</h3>
+                <dl class="desc-list neon-type">
+                  <dt>Date:</dt>
+                  <dd>Winter 2025/2026</dd>
+                  <dt>Collabs:</dt>
+                  <dd>Alexander Pavlenkov</dd>
+                  <dt>Type:</dt>
+                  <dd>Book (120 pages)</dd>
+                  <dt>Scale:</dt>
+                  <dd>125 x 185 mm</dd>
+                  <dt>Print:</dt>
+                  <dd>Laser Print, Screen Print</dd>
+                  <dt>Client:</dt>
+                  <dd>Student Project (FH;P)</dd>
+                </dl>
+              </div>
+              <div class="desc-col desc-about" lang="en">
+                <h3 class="desc-heading neon-type">About the project:</h3>
+                <p class="neon-type">
+                  This is a glossary of encryption systems. Using experimental vector
+                  graphics we visualize a collection of codes. Every chapter is
+                  treated with a new visual identity. From the robber language from
+                  Astrid Lindgrens stories to the well known caesar code we have
+                  curated a variety of ciphers, to be discovered.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- LEGAL NOTES -->
+    <div class="legal-layer" id="legal-layer">
+      <img src="images/mobile/description_background.webp" class="legal-bg" alt="" aria-hidden="true" decoding="async">
+      <div class="legal-scroll" id="legal-scroll" lang="en">
+        <div class="legal-grid">
+          <div class="legal-left">
+            <section class="legal-section">
+              <h3 class="neon-type">Information according to &sect; 5 DDG (German Digital Services Act)</h3>
+              <p class="neon-type">
+                Kasper Janusz Stromberger<br>
+                Eisenhartstra&szlig;e 8<br>
+                14469, Potsdam<br>
+                Germany
+              </p>
+            </section>
+
+            <section class="legal-section">
+              <h3 class="neon-type">Contact</h3>
+              <p class="neon-type">
+                Email: <a href="mailto:kasper.stromberger@icloud.com">kasper.stromberger@icloud.com</a>
+              </p>
+            </section>
+
+            <section class="legal-section">
+              <h3 class="neon-type">Responsible for Content according to &sect; 18 (2) MStV</h3>
+              <p class="neon-type">
+                Kasper Janusz Stromberger<br>
+                Eisenhartstra&szlig;e 8<br>
+                14469, Potsdam<br>
+                Germany
+              </p>
+            </section>
+          </div>
+
+          <div class="legal-right">
+            <section class="legal-section">
+              <h3 class="neon-type">Liability for Content</h3>
+              <p class="neon-type">
+                The contents of this website have been created with care. However, I cannot guarantee the accuracy, completeness or timeliness of the information provided.
+              </p>
+              <p class="neon-type">
+                As a service provider, I am responsible for my own content in accordance with general laws. Obligations to remove or block the use of information under applicable law remain unaffected.
+              </p>
+              <p class="neon-type">
+                Upon becoming aware of any legal violations, I will remove the relevant content immediately.
+              </p>
+            </section>
+
+            <section class="legal-section">
+              <h3 class="neon-type">Liability for Links</h3>
+              <p class="neon-type">
+                This website contains links to external third-party websites, including YouTube and Vimeo, over whose content I have no influence. Therefore, I cannot assume liability for external content. The respective provider or operator is responsible for the content of linked pages.
+              </p>
+              <p class="neon-type">
+                The linked pages were checked for possible legal violations at the time the links were added. No illegal content was identifiable at that time.
+              </p>
+              <p class="neon-type">
+                Permanent monitoring of linked pages is not reasonable without specific indications of legal violations. Upon becoming aware of any such violations, I will remove the respective links immediately.
+              </p>
+            </section>
+
+            <section class="legal-section">
+              <h3 class="neon-type">Copyright</h3>
+              <p class="neon-type">
+                The content and works created by me on this website are subject to German copyright law. Reproduction, editing, distribution or any other use beyond the limits of copyright law requires the prior consent of the respective rights holder.
+              </p>
+              <p class="neon-type">
+                Where content has been created by third parties or in collaboration with others, the rights of the respective creators are respected. Contributions and collaborators are credited where applicable.
+              </p>
+              <p class="neon-type">
+                If you become aware of a possible copyright infringement, please contact me. Upon becoming aware of any legal violations, I will review the matter and remove or correct the relevant content where necessary.
+              </p>
+            </section>
+
+            <section class="legal-section">
+              <h3 class="neon-type">Reservation of Rights / No AI Training (&sect; 44b (3) UrhG)</h3>
+              <p class="neon-type">
+                The rights holder expressly reserves all rights regarding the use of any content on this website&mdash;in particular images, photographs, graphics, layouts, typography, texts and source code&mdash;for text and data mining pursuant to &sect; 44b (3) of the German Copyright Act (UrhG) and Article 4 (3) of Directive (EU) 2019/790 (DSM Directive), as well as Article 53 (1) (c) of Regulation (EU) 2024/1689 (EU AI Act).
+              </p>
+              <p class="neon-type">
+                In particular, the automated scraping, crawling, extraction, reproduction or other use of any content on this website for the development, training, fine-tuning, validation or evaluation of artificial intelligence (AI) systems, machine learning models or generative AI models is strictly prohibited without the prior explicit written consent of the rights holder.
+              </p>
+              <p class="neon-type">
+                This reservation of rights is also declared in machine-readable form within the website&rsquo;s metadata.
+              </p>
+            </section>
+
+            <section class="legal-section">
+              <h3 class="neon-type">Privacy Policy</h3>
+              <p class="neon-type">
+                This website is hosted via GitHub Pages, provided by GitHub, Inc. When visiting this website, technical data such as IP addresses and access information may be processed by GitHub for the provision and security of the service.
+              </p>
+              <p class="neon-type">
+                This website may use Google Fonts. If fonts are loaded directly from Google's servers, technical information, including your IP address, may be transmitted to Google.
+              </p>
+              <p class="neon-type">
+                For further information, please refer to Google's Privacy Policy:<br>
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a>
+              </p>
+              <p class="neon-type">
+                Videos from YouTube and Vimeo are linked externally and are not embedded on this website. Data is only transmitted to these platforms when you follow the respective links.
+              </p>
+              <p class="neon-type">
+                If you contact me via email, your information will only be used to respond to your enquiry.
+              </p>
+              <p class="neon-type">
+                For questions regarding data protection, please contact me at the <a href="mailto:kasper.stromberger@icloud.com">email address provided above</a>.
+              </p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="top-nav" id="top-nav" aria-label="Navigation">
+      <button class="nav-btn nav-btn-about selected" id="btn-about" type="button" aria-label="About">
+        <img src="images/mobile/about.webp" class="nav-img nav-img-normal" alt="About" decoding="async">
+        <img src="images/mobile/about_02.webp" class="nav-img nav-img-active" alt="" aria-hidden="true" decoding="async">
+      </button>
+      <button class="nav-btn nav-btn-projects" id="btn-projects" type="button" aria-label="Projects">
+        <img src="images/mobile/projects.webp" class="nav-img nav-img-normal" alt="Projects" decoding="async">
+        <img src="images/mobile/projects_02.webp" class="nav-img nav-img-active" alt="" aria-hidden="true" decoding="async">
+      </button>
+      <button class="nav-btn nav-btn-legal" id="btn-legal-notes" type="button" aria-label="Legal Notes">
+        <img src="images/mobile/legal_notes.webp" class="nav-img nav-img-normal" alt="Legal Notes" decoding="async">
+        <img src="images/mobile/legal_notes_02.webp" class="nav-img nav-img-active" alt="" aria-hidden="true" decoding="async">
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const landingLayer = document.getElementById('landing-layer');
+    const projectsLayer = document.getElementById('projects-layer');
+    const panelStage = document.getElementById('panel-stage');
+    const topNav = document.getElementById('top-nav');
+    const arrowBtn = document.getElementById('arrow-btn');
+    const descScroll = document.getElementById('desc-scroll');
+    const legalScrollEl = document.getElementById('legal-scroll');
+
+    const ZOOM_SCALE = 1.5;
+    const TYPE_SCALE = 0.68;
+
+    const panels = {
+      btn1: {
+        bg: document.getElementById('panel5-bg'),
+        typeLayers: Array.from(document.querySelectorAll('.type-layer[data-panel="btn1"]')),
+        desc: document.getElementById('panel5-description'),
+        scrollOffset: 0,
+        zoomed: false
+      },
+      btn2: {
+        bg: document.getElementById('panel2-bg'),
+        typeLayers: Array.from(document.querySelectorAll('.type-layer[data-panel="btn2"]')),
+        desc: document.getElementById('panel2-description'),
+        scrollOffset: 0,
+        zoomed: false
+      },
+      btn3: {
+        bg: document.getElementById('panel3-bg'),
+        typeLayers: Array.from(document.querySelectorAll('.type-layer[data-panel="btn3"]')),
+        desc: document.getElementById('panel3-description'),
+        scrollOffset: 0,
+        zoomed: false
+      },
+      btn4: {
+        bg: document.getElementById('panel1-bg'),
+        typeLayers: Array.from(document.querySelectorAll('.type-layer[data-panel="btn4"]')),
+        desc: document.getElementById('panel1-description'),
+        scrollOffset: 0,
+        zoomed: false
+      },
+      btn5: {
+        bg: document.getElementById('panel4-bg'),
+        typeLayers: Array.from(document.querySelectorAll('.type-layer[data-panel="btn5"]')),
+        desc: document.getElementById('panel4-description'),
+        scrollOffset: 0,
+        zoomed: false
+      }
+    };
+
+    const numBtns = Array.from(document.querySelectorAll('.m-num-btn'));
+    const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
+
+    let currentView = 'about';
+    let activePanelId = null;
+    let isViewTransitioning = false;
+    let viewTimer = null;
+    let inertiaRaf = null;
+    let projectsChromeLoaded = false;
+
+    function ensureImg(img) {
+      if (!img || !img.dataset.src || img.dataset.loaded === '1') return;
+      img.dataset.loaded = '1';
+      img.src = img.dataset.src;
+    }
+
+    function ensureProjectsChrome() {
+      if (projectsChromeLoaded) return;
+      projectsChromeLoaded = true;
+      ensureImg(document.getElementById('bg-fragments'));
+      ensureImg(document.getElementById('mobile-panel-bg'));
+      ensureImg(arrowBtn);
+      numBtns.forEach((btn) => {
+        const im = btn.querySelector('img');
+        ensureImg(im);
+      });
+    }
+
+    function loadPanelAssets(panelId) {
+      const panel = panels[panelId];
+      if (!panel) return;
+      if (panel.bg) {
+        if (!panel.bg.dataset.bound) {
+          panel.bg.dataset.bound = '1';
+          panel.bg.addEventListener('load', () => {
+            if (activePanelId === panelId) {
+              clampAndApplyPanel(panel);
+            }
+          });
+        }
+        ensureImg(panel.bg);
+      }
+      panel.typeLayers.forEach((el) => {
+        if (!el.dataset.bound) {
+          el.dataset.bound = '1';
+          el.addEventListener('load', () => {
+            if (activePanelId === panelId) layoutTypeLayers(panelId);
+          });
+        }
+        ensureImg(el);
+      });
+    }
+
+    function stopInertia() {
+      if (inertiaRaf !== null) {
+        cancelAnimationFrame(inertiaRaf);
+        inertiaRaf = null;
+      }
+    }
+
+    function getMaxScrollOffset(panel) {
+      if (!panel || !panel.bg || !panel.bg.naturalWidth) return 0;
+      const stageW = panelStage.clientWidth;
+      const stageH = panelStage.clientHeight;
+      const baseW = stageH * (panel.bg.naturalWidth / panel.bg.naturalHeight);
+      const renderedW = baseW * (panel.zoomed ? ZOOM_SCALE : 1);
+      return Math.max(0, renderedW - stageW);
+    }
+
+    function clampAndApplyPanel(panel) {
+      if (!panel) return;
+      const maxOffset = getMaxScrollOffset(panel);
+      panel.scrollOffset = Math.min(maxOffset, Math.max(0, panel.scrollOffset));
+      const s = panel.zoomed ? ZOOM_SCALE : 1;
+      panel.bg.style.transform = `translate3d(${-panel.scrollOffset}px, 0, 0) scale(${s})`;
+    }
+
+    function layoutTypeLayers(panelId) {
+      const panel = panels[panelId];
+      if (!panel) return;
+
+      const stageRect = panelStage.getBoundingClientRect();
+      const navRect = topNav.getBoundingClientRect();
+      const topSafe = Math.max(12, navRect.bottom - stageRect.top + 8);
+      const bottomSafe = 80; // cleanly above arrow button
+
+      let topCenterBottom = topSafe;
+
+      panel.typeLayers.forEach((el) => {
+        const anchor = el.dataset.anchor;
+        el.style.top = '';
+        el.style.bottom = '';
+        el.style.left = '';
+        el.style.right = '';
+        el.style.transform = '';
+
+        const natW = el.naturalWidth || 0;
+        const natH = el.naturalHeight || 0;
+        const maxAllowedW = Math.max(120, stageRect.width - 28);
+        const targetW = natW ? Math.min(maxAllowedW, natW * TYPE_SCALE) : maxAllowedW;
+        const scale = natW ? targetW / natW : 1;
+        const renderedH = natH * scale;
+
+        if (anchor === 'top-center') {
+          el.style.width = targetW + 'px';
+          el.style.left = '50%';
+          el.style.top = topSafe + 'px';
+          el.style.transform = 'translateX(-50%)';
+          topCenterBottom = topSafe + renderedH + 6;
+        } else if (anchor === 'stack-2') {
+          el.style.width = targetW + 'px';
+          el.style.left = '50%';
+          el.style.top = topCenterBottom + 'px';
+          el.style.transform = 'translateX(-50%)';
+        } else if (anchor === 'bottom-right') {
+          const brMaxW = Math.min(maxAllowedW * 0.72, targetW);
+          el.style.width = brMaxW + 'px';
+          el.style.right = '14px';
+          el.style.bottom = bottomSafe + 'px';
+        }
+      });
+    }
+
+    function setNavSelected(id) {
+      navBtns.forEach((b) => b.classList.toggle('selected', b.id === id));
+    }
+
+    function activatePanel(btnId) {
+      stopInertia();
+      loadPanelAssets(btnId);
+
+      Object.keys(panels).forEach((id) => {
+        const p = panels[id];
+        const on = id === btnId;
+        p.zoomed = false;
+        p.scrollOffset = 0;
+        p.bg.classList.remove('zooming');
+        p.bg.classList.toggle('active', on);
+        p.typeLayers.forEach((el) => el.classList.toggle('active', on));
+        p.desc.classList.toggle('active', on);
+        if (on) clampAndApplyPanel(p);
+      });
+
+      numBtns.forEach((b) => b.classList.toggle('selected', b.id === btnId));
+      activePanelId = btnId;
+      projectsLayer.classList.remove('is-zoomed');
+      arrowBtn.classList.add('visible');
+      descScroll.scrollTop = 0;
+      layoutTypeLayers(btnId);
+    }
+
+    function toggleZoom() {
+      if (!activePanelId) return;
+      const panel = panels[activePanelId];
+      stopInertia();
+
+      const oldScale = panel.zoomed ? ZOOM_SCALE : 1;
+      const halfW = panelStage.clientWidth / 2;
+      const centerContentX = (halfW + panel.scrollOffset) / oldScale;
+
+      panel.zoomed = !panel.zoomed;
+      const newScale = panel.zoomed ? ZOOM_SCALE : 1;
+      panel.scrollOffset = centerContentX * newScale - halfW;
+
+      panel.bg.classList.add('zooming');
+      clampAndApplyPanel(panel);
+      setTimeout(() => panel.bg.classList.remove('zooming'), 460);
+
+      projectsLayer.classList.toggle('is-zoomed', panel.zoomed);
+      if (panel.zoomed) {
+        descScroll.scrollTop = 0;
+      }
+    }
+
+    function finishTransition() {
+      if (viewTimer) {
+        clearTimeout(viewTimer);
+        viewTimer = null;
+      }
+      isViewTransitioning = false;
+      landingLayer.classList.remove('is-leaving');
+      projectsLayer.classList.remove('is-leaving');
+      landingLayer.style.transition = '';
+      landingLayer.style.transform = '';
+      projectsLayer.style.transition = '';
+      projectsLayer.style.transform = '';
+    }
+
+    function switchView(view, animate) {
+      if (isViewTransitioning) return;
+
+      if (view === 'legal') {
+        finishTransition();
+        currentView = 'legal';
+        stage.className = 'stage view-legal';
+        setNavSelected('btn-legal-notes');
+        legalScrollEl.scrollTop = 0;
+        return;
+      }
+
+      if (view === 'about') {
+        if (currentView === 'about') return;
+        setNavSelected('btn-about');
+        if (!animate || currentView !== 'projects') {
+          finishTransition();
+          currentView = 'about';
+          stage.className = 'stage view-about';
+          return;
+        }
+
+        isViewTransitioning = true;
+        currentView = 'about';
+        projectsLayer.classList.add('is-leaving');
+        landingLayer.style.transition = 'none';
+        landingLayer.style.transform = 'translateY(-100%)';
+        projectsLayer.style.transition = 'none';
+        projectsLayer.style.transform = 'translateY(0%)';
+        stage.className = 'stage view-about';
+        void landingLayer.offsetHeight;
+
+        const tr = 'transform var(--view-slide-duration) cubic-bezier(0.22, 1, 0.36, 1)';
+        landingLayer.style.transition = tr;
+        projectsLayer.style.transition = tr;
+        requestAnimationFrame(() => {
+          landingLayer.style.transform = 'translateY(0%)';
+          projectsLayer.style.transform = 'translateY(100%)';
+        });
+        viewTimer = setTimeout(() => {
+          finishTransition();
+          projectsLayer.classList.remove('is-zoomed');
+        }, 560);
+        return;
+      }
+
+      if (view === 'projects') {
+        if (currentView === 'projects') return;
+        setNavSelected('btn-projects');
+        ensureProjectsChrome();
+        const targetId = activePanelId || 'btn1';
+
+        if (!animate || currentView !== 'about') {
+          finishTransition();
+          currentView = 'projects';
+          stage.className = 'stage view-projects';
+          activatePanel(targetId);
+          return;
+        }
+
+        isViewTransitioning = true;
+        currentView = 'projects';
+        landingLayer.classList.add('is-leaving');
+        projectsLayer.style.transition = 'none';
+        projectsLayer.style.transform = 'translateY(100%)';
+        landingLayer.style.transition = 'none';
+        landingLayer.style.transform = 'translateY(0%)';
+        stage.className = 'stage view-projects';
+        activatePanel(targetId);
+        void projectsLayer.offsetHeight;
+
+        const tr = 'transform var(--view-slide-duration) cubic-bezier(0.22, 1, 0.36, 1)';
+        landingLayer.style.transition = tr;
+        projectsLayer.style.transition = tr;
+        requestAnimationFrame(() => {
+          landingLayer.style.transform = 'translateY(-100%)';
+          projectsLayer.style.transform = 'translateY(0%)';
+        });
+        viewTimer = setTimeout(() => {
+          finishTransition();
+          layoutTypeLayers(targetId);
+        }, 560);
+      }
+    }
+
+    // Navigation clicks
+    navBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        btn.classList.add('clicked');
+        setTimeout(() => btn.classList.remove('clicked'), 130);
+        if (btn.id === 'btn-about') switchView('about', currentView === 'projects');
+        else if (btn.id === 'btn-projects') switchView('projects', currentView === 'about');
+        else if (btn.id === 'btn-legal-notes') switchView('legal', false);
+      });
+    });
+
+    // Number buttons 1..5
+    numBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const im = btn.querySelector('img');
+        btn.classList.add('clicked');
+        if (im && btn.dataset.clicked) im.src = btn.dataset.clicked;
+        setTimeout(() => {
+          btn.classList.remove('clicked');
+          if (im && btn.dataset.normal) im.src = btn.dataset.normal;
+        }, 160);
+        activatePanel(btn.id);
+      });
+    });
+
+    arrowBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleZoom();
+    });
+
+    // ---- Touch / Pointer gestures ----
+    // 1. About swipe up/left -> Projects
+    let aboutStartX = 0;
+    let aboutStartY = 0;
+    let aboutTriggered = false;
+
+    landingLayer.addEventListener('touchstart', (e) => {
+      if (currentView !== 'about' || isViewTransitioning || !e.touches.length) return;
+      aboutStartX = e.touches[0].clientX;
+      aboutStartY = e.touches[0].clientY;
+      aboutTriggered = false;
+    }, { passive: true });
+
+    landingLayer.addEventListener('touchmove', (e) => {
+      if (currentView !== 'about' || isViewTransitioning || aboutTriggered || !e.touches.length) return;
+      const dx = aboutStartX - e.touches[0].clientX;
+      const dy = aboutStartY - e.touches[0].clientY;
+      if (dx > 28 || dy > 32) {
+        aboutTriggered = true;
+        e.preventDefault();
+        switchView('projects', true);
+      }
+    }, { passive: false });
+
+    // 2. Projects panoramic touch drag + inertia (+ vertical swipe back to About from top when unzoomed)
+    let panActive = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panLastX = 0;
+    let panLastTime = 0;
+    let panVelX = 0;
+    let panStartedAtStartEdge = false;
+    let panLockedAxis = null; // 'x' | 'y'
+
+    function startPan(clientX, clientY) {
+      if (currentView !== 'projects' || isViewTransitioning || !activePanelId) return;
+      stopInertia();
+      const p = panels[activePanelId];
+      panActive = true;
+      panStartX = panLastX = clientX;
+      panStartY = clientY;
+      panLastTime = performance.now();
+      panVelX = 0;
+      panLockedAxis = null;
+      panStartedAtStartEdge = !p.zoomed && p.scrollOffset <= 1;
+    }
+
+    function movePan(clientX, clientY, e) {
+      if (!panActive || !activePanelId) return;
+      const p = panels[activePanelId];
+      const dxTotal = clientX - panStartX;
+      const dyTotal = clientY - panStartY;
+
+      if (!panLockedAxis && (Math.abs(dxTotal) > 8 || Math.abs(dyTotal) > 8)) {
+        panLockedAxis = Math.abs(dxTotal) >= Math.abs(dyTotal) ? 'x' : 'y';
+      }
+
+      if (panLockedAxis === 'y') {
+        if (!p.zoomed && dyTotal > 54) {
+          panActive = false;
+          switchView('about', true);
+        }
+        return;
+      }
+
+      if (e && e.cancelable) e.preventDefault();
+
+      const now = performance.now();
+      const dt = Math.max(1, now - panLastTime);
+      const stepDx = clientX - panLastX;
+      panVelX = stepDx / dt; // px/ms
+      panLastX = clientX;
+      panLastTime = now;
+
+      if (panStartedAtStartEdge && dxTotal > 65 && !p.zoomed) {
+        panActive = false;
+        switchView('about', true);
+        return;
+      }
+
+      p.scrollOffset -= stepDx;
+      clampAndApplyPanel(p);
+    }
+
+    function endPan() {
+      if (!panActive || !activePanelId) return;
+      panActive = false;
+      const p = panels[activePanelId];
+      let vx = -panVelX * 16; // initial px per frame
+      if (Math.abs(vx) < 0.8) return;
+
+      function glide() {
+        if (currentView !== 'projects' || activePanelId !== getKeyByPanel(p)) return;
+        p.scrollOffset += vx;
+        const maxOff = getMaxScrollOffset(p);
+        if (p.scrollOffset <= 0 || p.scrollOffset >= maxOff) {
+          clampAndApplyPanel(p);
+          return;
+        }
+        clampAndApplyPanel(p);
+        vx *= 0.92;
+        if (Math.abs(vx) > 0.35) {
+          inertiaRaf = requestAnimationFrame(glide);
+        } else {
+          inertiaRaf = null;
+        }
+      }
+      inertiaRaf = requestAnimationFrame(glide);
+    }
+
+    function getKeyByPanel(panel) {
+      return Object.keys(panels).find((k) => panels[k] === panel);
+    }
+
+    panelStage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startPan(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    panelStage.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) movePan(e.touches[0].clientX, e.touches[0].clientY, e);
+    }, { passive: false });
+
+    panelStage.addEventListener('touchend', endPan, { passive: true });
+    panelStage.addEventListener('touchcancel', endPan, { passive: true });
+
+    // Also allow mouse drag & wheel if someone tests mobile.html on desktop
+    let mouseDownPan = false;
+    panelStage.addEventListener('mousedown', (e) => {
+      mouseDownPan = true;
+      startPan(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (mouseDownPan) movePan(e.clientX, e.clientY, e);
+    });
+    window.addEventListener('mouseup', () => {
+      if (mouseDownPan) {
+        mouseDownPan = false;
+        endPan();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentView === 'projects' && activePanelId) {
+        clampAndApplyPanel(panels[activePanelId]);
+        layoutTypeLayers(activePanelId);
+      }
+    });
+
+    // ---- Lightweight DVD Screensaver (X_*.webp) ----
+    (function initMobileDvd() {
+      const dvdEl = document.getElementById('landing-dvd');
+      const aboutBox = document.getElementById('landing-about-box');
+      if (!dvdEl) return;
+
+      const SOURCES = [
+        'images/mobile/X_CodeIndex.webp',
+        'images/mobile/X_TGFlyer.webp',
+        'images/mobile/X_Schriftbild.webp',
+        'images/mobile/X_Werkschau.webp',
+        'images/mobile/X_Echo.webp'
+      ];
+
+      function computeInsets(img) {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        const fallback = { l: 0, t: 0, r: 0, b: 0 };
+        if (!w || !h) return fallback;
+        try {
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0);
+          const d = ctx.getImageData(0, 0, w, h).data;
+          const ys = Math.floor(h * 0.2);
+          const ye = Math.max(ys + 1, Math.floor(h * 0.8));
+          const needX = Math.max(1, Math.floor((ye - ys) * 0.2));
+          let minX = 0, maxX = w - 1;
+          for (let x = 0; x < w; x++) {
+            let cnt = 0;
+            for (let y = ys; y < ye; y++) if (d[(y * w + x) * 4 + 3] >= 235) cnt++;
+            if (cnt >= needX) { minX = x; break; }
+          }
+          for (let x = w - 1; x >= 0; x--) {
+            let cnt = 0;
+            for (let y = ys; y < ye; y++) if (d[(y * w + x) * 4 + 3] >= 235) cnt++;
+            if (cnt >= needX) { maxX = x; break; }
+          }
+          const xs = Math.floor(w * 0.2);
+          const xe = Math.max(xs + 1, Math.floor(w * 0.8));
+          const needY = Math.max(1, Math.floor((xe - xs) * 0.2));
+          let minY = 0, maxY = h - 1;
+          for (let y = 0; y < h; y++) {
+            let cnt = 0;
+            for (let x = xs; x < xe; x++) if (d[(y * w + x) * 4 + 3] >= 235) cnt++;
+            if (cnt >= needY) { minY = y; break; }
+          }
+          for (let y = h - 1; y >= 0; y--) {
+            let cnt = 0;
+            for (let x = xs; x < xe; x++) if (d[(y * w + x) * 4 + 3] >= 235) cnt++;
+            if (cnt >= needY) { maxY = y; break; }
+          }
+          return { l: minX / w, t: minY / h, r: (w - 1 - maxX) / w, b: (h - 1 - maxY) / h };
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      const items = SOURCES.map((src) => {
+        const it = { src, natW: 0, natH: 0, insets: { l: 0, t: 0, r: 0, b: 0 } };
+        const img = new Image();
+        img.onload = () => {
+          it.natW = img.naturalWidth;
+          it.natH = img.naturalHeight;
+          it.insets = computeInsets(img);
+        };
+        img.src = src;
+        return it;
+      });
+
+      let idx = 0;
+      let x = null, y = null;
+      let vx = 95, vy = 72;
+      let lastT = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+        lastT = now;
+
+        if (currentView === 'about' || landingLayer.classList.contains('is-leaving')) {
+          const sw = stage.clientWidth;
+          const sh = stage.clientHeight;
+          const bottomLimit = (aboutBox && aboutBox.offsetHeight > 0)
+            ? Math.min(sh, aboutBox.offsetTop + 10)
+            : sh;
+
+          const item = items[idx];
+          const rendH = dvdEl.offsetHeight || 100;
+          const aspect = (item.natW && item.natH)
+            ? (item.natW / item.natH)
+            : ((dvdEl.naturalWidth && dvdEl.naturalHeight) ? dvdEl.naturalWidth / dvdEl.naturalHeight : 0.7);
+          const rendW = rendH * aspect;
+
+          const inL = item.insets.l * rendW;
+          const inR = item.insets.r * rendW;
+          const inT = item.insets.t * rendH;
+          const inB = item.insets.b * rendH;
+
+          const minX = -inL;
+          const maxX = Math.max(minX, sw - (rendW - inR));
+          const minY = -inT;
+          const maxY = Math.max(minY, bottomLimit - (rendH - inB));
+
+          if (x === null || y === null) {
+            x = (minX + maxX) * 0.4;
+            y = Math.max(minY, (minY + maxY) * 0.35);
+          }
+
+          x += vx * dt;
+          y += vy * dt;
+
+          let hit = false;
+          if (x <= minX) { x = minX; vx = Math.abs(vx); hit = true; }
+          else if (x >= maxX) { x = maxX; vx = -Math.abs(vx); hit = true; }
+
+          if (y <= minY) { y = minY; vy = Math.abs(vy); hit = true; }
+          else if (y >= maxY) { y = maxY; vy = -Math.abs(vy); hit = true; }
+
+          if (hit) {
+            idx = (idx + 1) % items.length;
+            dvdEl.src = items[idx].src;
+          }
+
+          dvdEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        }
+
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+
+</html>
