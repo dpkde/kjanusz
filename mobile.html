@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="images/mobile/landing_hintergrund.webp" fetchpriority="high">
   <link rel="preload" as="image" href="images/mobile/logo.webp" fetchpriority="high">
-  <link rel="preload" as="image" href="images/mobile/me.webp?v=2">
+  <link rel="preload" as="image" href="images/mobile/me.webp?v=3">
   <link rel="preload" as="image" href="images/mobile/description_background.webp">
   <link rel="preload" as="image" href="images/mobile/X_CodeIndex.webp">
 
@@ -27,13 +27,13 @@
     :root {
       --desc-text-color: #787878;
       --desc-text-outline: #4aff36;
-      --desc-stretch-x: 1.13;
-      --desc-font-size: clamp(14.5px, 3.85vw, 17.5px);
+      --desc-stretch-x: 1.12;
+      --desc-font-size: clamp(23px, 6.2vw, 29px);
 
       --about-type-fill: #787878;
       --about-type-outline: #4aff36;
-      --about-type-stretch-x: 1.14;
-      --about-type-font-size: clamp(14.5px, 3.85vw, 18px);
+      --about-type-stretch-x: 1.12;
+      --about-type-font-size: clamp(23px, 6.2vw, 29px);
 
       --panel-bar-h: 74px;
       --safe-top: env(safe-area-inset-top, 0px);
@@ -235,7 +235,7 @@
       bottom: 0;
       left: 50%;
       transform: translateX(-55%);
-      height: min(82dvh, 660px);
+      height: min(94dvh, 780px);
       width: auto;
       z-index: 3;
       pointer-events: none;
@@ -273,10 +273,13 @@
       bottom: 0;
       left: 0;
       width: 100%;
+      max-height: 60dvh;
       padding: 14px 16px calc(16px + var(--safe-bottom));
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       z-index: 5;
-      pointer-events: none;
+      pointer-events: auto;
     }
 
     .landing-about-bg {
@@ -300,12 +303,13 @@
       font-family: 'Helvetica Neue', Helvetica, 'Archivo', Arial, sans-serif;
       font-weight: 700;
       font-size: var(--about-type-font-size);
-      line-height: 1.16;
-      letter-spacing: -0.015em;
-      word-spacing: 0.05em;
+      line-height: 1.09;
+      letter-spacing: -0.02em;
+      word-spacing: 0.06em;
       color: var(--about-type-fill);
       -webkit-hyphens: none;
       hyphens: none;
+      overflow-wrap: break-word;
       user-select: none;
       text-shadow:
         0.09em 0 0.015em var(--about-type-outline),
@@ -354,26 +358,23 @@
       left: 0;
       right: 0;
       bottom: 0;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
-      overscroll-behavior-x: contain;
+      overflow: hidden;
       z-index: 10;
-      scrollbar-width: none;
-    }
-
-    .panel-stage::-webkit-scrollbar {
-      display: none;
+      touch-action: none;
+      background: rgba(0, 0, 0, 0.001);
     }
 
     .panel-hintergrund {
-      position: relative;
-      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
       height: 100%;
       width: auto;
       max-width: none;
-      flex-shrink: 0;
+      display: none;
+      pointer-events: none;
+      transform-origin: top left;
+      will-change: transform;
       user-select: none;
       -webkit-user-drag: none;
     }
@@ -382,8 +383,8 @@
       display: block;
     }
 
-    .projects-layer.is-zoomed .panel-hintergrund.active {
-      height: 145%;
+    .panel-hintergrund.zooming {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Top Panel Bar & Numbers */
@@ -476,13 +477,13 @@
       position: absolute;
       left: 50%;
       bottom: calc(16px + var(--safe-bottom));
-      height: 50px;
+      height: 100px;
       width: auto;
       z-index: 80;
       opacity: 0;
       pointer-events: none;
       transform: translateX(-50%) rotate(0deg);
-      transition: opacity 0.35s ease, bottom 0.4s cubic-bezier(0.22, 1, 0.36, 1), top 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.35s ease, bottom 0.4s cubic-bezier(0.22, 1, 0.36, 1), height 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
       user-select: none;
     }
@@ -493,15 +494,15 @@
     }
 
     .projects-layer.is-zoomed .arrow-btn {
-      bottom: calc(100% - var(--panel-bar-h) - var(--safe-top) - 96px);
-      height: 44px;
+      bottom: calc(100% - var(--panel-bar-h) - var(--safe-top) - 148px);
+      height: 92px;
       transform: translateX(-50%) rotate(180deg);
     }
 
     /* Description Drawer (mobile-optimized tall reading sheet) */
     .desc-sheet {
       position: absolute;
-      top: calc(var(--panel-bar-h) + var(--safe-top) + 92px);
+      top: calc(var(--panel-bar-h) + var(--safe-top) + 142px);
       left: 0;
       right: 0;
       bottom: 0;
@@ -727,7 +728,7 @@
     <div class="landing-layer" id="landing-layer">
       <img src="images/mobile/landing_hintergrund.webp" class="landing-hintergrund" id="landing-bg"
         alt="Landingpage Hintergrund" fetchpriority="high" decoding="async">
-      <img src="images/mobile/me.webp?v=2" class="landing-portrait" id="landing-portrait" alt="K. Janusz Portrait"
+      <img src="images/mobile/me.webp?v=3" class="landing-portrait" id="landing-portrait" alt="K. Janusz Portrait"
         decoding="async">
       <img src="images/mobile/X_CodeIndex.webp" class="landing-dvd" id="landing-dvd" alt="" aria-hidden="true"
         decoding="async">
@@ -779,15 +780,15 @@
       </div>
 
       <div class="panel-stage" id="panel-stage">
-        <img data-src="images/mobile/1_hintergrund.webp?v=2" class="panel-hintergrund" id="panel1-bg"
+        <img data-src="images/mobile/1_hintergrund.webp?v=3" class="panel-hintergrund" id="panel1-bg"
           alt="Projekt 4 Hintergrund" decoding="async">
-        <img data-src="images/mobile/2_hintergrund.webp?v=2" class="panel-hintergrund" id="panel2-bg"
+        <img data-src="images/mobile/2_hintergrund.webp?v=3" class="panel-hintergrund" id="panel2-bg"
           alt="Projekt 2 Hintergrund" decoding="async">
-        <img data-src="images/mobile/3_hintergrund.webp?v=2" class="panel-hintergrund" id="panel3-bg"
+        <img data-src="images/mobile/3_hintergrund.webp?v=3" class="panel-hintergrund" id="panel3-bg"
           alt="Projekt 3 Hintergrund" decoding="async">
-        <img data-src="images/mobile/4_hintergrund.webp?v=2" class="panel-hintergrund" id="panel4-bg"
+        <img data-src="images/mobile/4_hintergrund.webp?v=3" class="panel-hintergrund" id="panel4-bg"
           alt="Projekt 5 Hintergrund" decoding="async">
-        <img data-src="images/mobile/5_hintergrund.webp?v=2" class="panel-hintergrund" id="panel5-bg"
+        <img data-src="images/mobile/5_hintergrund.webp?v=3" class="panel-hintergrund" id="panel5-bg"
           alt="Projekt 1 Hintergrund" decoding="async">
       </div>
 
@@ -1146,7 +1147,7 @@
     const legalScrollEl = document.getElementById('legal-scroll');
 
     const ZOOM_SCALE = 1.45;
-    const TYPE_SCALE = 0.56;
+    const TYPE_SCALE = 1.12;
 
     const panels = {
       btn1: {
@@ -1193,6 +1194,7 @@
     let activePanelId = null;
     let isViewTransitioning = false;
     let viewTimer = null;
+    let inertiaRaf = null;
     let projectsChromeLoaded = false;
 
     function ensureImg(img) {
@@ -1221,7 +1223,7 @@
           panel.bg.dataset.bound = '1';
           panel.bg.addEventListener('load', () => {
             if (activePanelId === panelId) {
-              panelStage.scrollLeft = 0;
+              clampAndApplyPanel(panel);
             }
           });
         }
@@ -1236,6 +1238,30 @@
         }
         ensureImg(el);
       });
+    }
+
+    function stopInertia() {
+      if (inertiaRaf !== null) {
+        cancelAnimationFrame(inertiaRaf);
+        inertiaRaf = null;
+      }
+    }
+
+    function getMaxScrollOffset(panel) {
+      if (!panel || !panel.bg || !panel.bg.naturalWidth) return 0;
+      const stageW = panelStage.clientWidth;
+      const stageH = panelStage.clientHeight;
+      const baseW = stageH * (panel.bg.naturalWidth / panel.bg.naturalHeight);
+      const renderedW = baseW * (panel.zoomed ? ZOOM_SCALE : 1);
+      return Math.max(0, renderedW - stageW);
+    }
+
+    function clampAndApplyPanel(panel) {
+      if (!panel) return;
+      const maxOffset = getMaxScrollOffset(panel);
+      panel.scrollOffset = Math.min(maxOffset, Math.max(0, panel.scrollOffset));
+      const s = panel.zoomed ? ZOOM_SCALE : 1;
+      panel.bg.style.transform = `translate3d(${-panel.scrollOffset}px, 0, 0) scale(${s})`;
     }
 
     function layoutTypeLayers(panelId) {
@@ -1259,10 +1285,10 @@
 
         const natW = el.naturalWidth || 0;
         const natH = el.naturalHeight || 0;
+        const maxAllowed = Math.max(180, layerRect.width - 24);
 
         if (anchor === 'top-center') {
-          const cap = layerRect.width * 0.78;
-          const targetW = natW ? Math.min(cap, natW * TYPE_SCALE) : cap;
+          const targetW = natW ? Math.min(maxAllowed, natW * TYPE_SCALE) : maxAllowed;
           const renderedH = natW ? natH * (targetW / natW) : 0;
           el.style.width = targetW + 'px';
           el.style.left = '50%';
@@ -1270,17 +1296,15 @@
           el.style.transform = 'translateX(-50%)';
           topCenterBottom = topSafe + renderedH + 6;
         } else if (anchor === 'stack-2') {
-          const cap = layerRect.width * 0.66;
-          const targetW = natW ? Math.min(cap, natW * TYPE_SCALE) : cap;
+          const targetW = natW ? Math.min(maxAllowed * 0.92, natW * TYPE_SCALE) : maxAllowed * 0.92;
           el.style.width = targetW + 'px';
           el.style.left = '50%';
           el.style.top = topCenterBottom + 'px';
           el.style.transform = 'translateX(-50%)';
         } else if (anchor === 'bottom-right') {
-          const cap = layerRect.width * 0.64;
-          const targetW = natW ? Math.min(cap, natW * TYPE_SCALE) : cap;
+          const targetW = natW ? Math.min(maxAllowed * 0.9, natW * TYPE_SCALE) : maxAllowed * 0.9;
           el.style.width = targetW + 'px';
-          el.style.right = '14px';
+          el.style.right = '12px';
           el.style.bottom = bottomSafe + 'px';
         }
       });
@@ -1291,21 +1315,24 @@
     }
 
     function activatePanel(btnId) {
+      stopInertia();
       loadPanelAssets(btnId);
 
       Object.keys(panels).forEach((id) => {
         const p = panels[id];
         const on = id === btnId;
         p.zoomed = false;
+        p.scrollOffset = 0;
+        p.bg.classList.remove('zooming');
         p.bg.classList.toggle('active', on);
         p.typeLayers.forEach((el) => el.classList.toggle('active', on));
         p.desc.classList.toggle('active', on);
+        if (on) clampAndApplyPanel(p);
       });
 
       numBtns.forEach((b) => b.classList.toggle('selected', b.id === btnId));
       activePanelId = btnId;
       projectsLayer.classList.remove('is-zoomed');
-      panelStage.scrollLeft = 0;
       arrowBtn.classList.add('visible');
       descScroll.scrollTop = 0;
       layoutTypeLayers(btnId);
@@ -1314,17 +1341,21 @@
     function toggleZoom() {
       if (!activePanelId) return;
       const panel = panels[activePanelId];
-      const oldW = panel.bg.scrollWidth || panel.bg.clientWidth || 1;
-      const centerRatio = (panelStage.scrollLeft + panelStage.clientWidth / 2) / oldW;
+      stopInertia();
+
+      const oldScale = panel.zoomed ? ZOOM_SCALE : 1;
+      const halfW = panelStage.clientWidth / 2;
+      const centerContentX = (halfW + panel.scrollOffset) / oldScale;
 
       panel.zoomed = !panel.zoomed;
+      const newScale = panel.zoomed ? ZOOM_SCALE : 1;
+      panel.scrollOffset = centerContentX * newScale - halfW;
+
+      panel.bg.classList.add('zooming');
+      clampAndApplyPanel(panel);
+      setTimeout(() => panel.bg.classList.remove('zooming'), 400);
+
       projectsLayer.classList.toggle('is-zoomed', panel.zoomed);
-
-      requestAnimationFrame(() => {
-        const newW = panel.bg.scrollWidth || panel.bg.clientWidth || oldW;
-        panelStage.scrollLeft = Math.max(0, centerRatio * newW - panelStage.clientWidth / 2);
-      });
-
       if (panel.zoomed) {
         descScroll.scrollTop = 0;
       }
@@ -1485,26 +1516,128 @@
       }
     }, { passive: false });
 
-    // 2. Projects nutzt natives horizontales Scrollen (#panel-stage: overflow-x: auto)
-    // Tippen auf das gezoomte Bild oberhalb der Beschreibung schliesst die Description wieder
-    panelStage.addEventListener('click', () => {
-      if (currentView === 'projects' && activePanelId && panels[activePanelId].zoomed) {
-        toggleZoom();
-      }
-    });
+    // 2. Projects: NUR vertikales Wischen (Touch) / Mausrad scrollt das Panorama horizontal
+    let panActive = false;
+    let panStartY = 0;
+    let panLastY = 0;
+    let panLastTime = 0;
+    let panVelY = 0;
+    let panMoved = false;
+    let lastTouchTime = 0;
 
-    // Horizontales Trackpad/Mausrad falls auf Laptop getestet
+    function getKeyByPanel(panel) {
+      return Object.keys(panels).find((k) => panels[k] === panel);
+    }
+
+    function startVerticalPan(clientY) {
+      if (currentView !== 'projects' || isViewTransitioning || !activePanelId) return;
+      stopInertia();
+      panActive = true;
+      panStartY = panLastY = clientY;
+      panLastTime = performance.now();
+      panVelY = 0;
+      panMoved = false;
+    }
+
+    function moveVerticalPan(clientY, e) {
+      if (!panActive || !activePanelId) return;
+      const p = panels[activePanelId];
+      if (Math.abs(clientY - panStartY) > 6) {
+        panMoved = true;
+      }
+      if (e && e.cancelable) e.preventDefault();
+
+      const now = performance.now();
+      const dt = Math.max(1, now - panLastTime);
+      const stepDy = panLastY - clientY; // Nach oben wischen => stepDy > 0 => Panorama bewegt sich nach rechts
+      panVelY = stepDy / dt;
+      panLastY = clientY;
+      panLastTime = now;
+
+      p.scrollOffset += stepDy;
+      clampAndApplyPanel(p);
+    }
+
+    function endVerticalPan() {
+      if (!panActive || !activePanelId) return;
+      panActive = false;
+      const p = panels[activePanelId];
+      if (!panMoved && p.zoomed) {
+        toggleZoom();
+        return;
+      }
+      let v = panVelY * 16;
+      if (Math.abs(v) < 0.8) return;
+
+      function glide() {
+        if (currentView !== 'projects' || activePanelId !== getKeyByPanel(p)) return;
+        p.scrollOffset += v;
+        const maxOff = getMaxScrollOffset(p);
+        if (p.scrollOffset <= 0 || p.scrollOffset >= maxOff) {
+          clampAndApplyPanel(p);
+          return;
+        }
+        clampAndApplyPanel(p);
+        v *= 0.92;
+        if (Math.abs(v) > 0.35) {
+          inertiaRaf = requestAnimationFrame(glide);
+        } else {
+          inertiaRaf = null;
+        }
+      }
+      inertiaRaf = requestAnimationFrame(glide);
+    }
+
+    panelStage.addEventListener('touchstart', (e) => {
+      lastTouchTime = performance.now();
+      if (e.touches.length === 1) startVerticalPan(e.touches[0].clientY);
+    }, { passive: true });
+
+    panelStage.addEventListener('touchmove', (e) => {
+      lastTouchTime = performance.now();
+      if (e.touches.length === 1) moveVerticalPan(e.touches[0].clientY, e);
+    }, { passive: false });
+
+    panelStage.addEventListener('touchend', () => {
+      lastTouchTime = performance.now();
+      endVerticalPan();
+    }, { passive: true });
+    panelStage.addEventListener('touchcancel', () => {
+      lastTouchTime = performance.now();
+      endVerticalPan();
+    }, { passive: true });
+
+    // Nur vertikales Mausrad/Trackpad scrollt horizontal
     panelStage.addEventListener('wheel', (e) => {
-      if (currentView !== 'projects') return;
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (delta !== 0) {
+      if (currentView !== 'projects' || !activePanelId) return;
+      if (Math.abs(e.deltaY) >= Math.abs(e.deltaX) && e.deltaY !== 0) {
         e.preventDefault();
-        panelStage.scrollLeft += delta;
+        const p = panels[activePanelId];
+        p.scrollOffset += e.deltaY;
+        clampAndApplyPanel(p);
       }
     }, { passive: false });
 
+    // Vertikales Ziehen per Maus (Desktop-Test) ohne synthetische Post-Touch-Events
+    let mouseDownPan = false;
+    panelStage.addEventListener('mousedown', (e) => {
+      if (lastTouchTime && performance.now() - lastTouchTime < 700) return;
+      mouseDownPan = true;
+      startVerticalPan(e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (mouseDownPan) moveVerticalPan(e.clientY, e);
+    });
+    window.addEventListener('mouseup', () => {
+      if (mouseDownPan) {
+        mouseDownPan = false;
+        endVerticalPan();
+      }
+    });
+
     window.addEventListener('resize', () => {
       if (currentView === 'projects' && activePanelId) {
+        clampAndApplyPanel(panels[activePanelId]);
         layoutTypeLayers(activePanelId);
       }
     });
