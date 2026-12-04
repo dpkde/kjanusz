@@ -14,7 +14,7 @@
       var minScreen = Math.min(window.screen.width || 9999, window.screen.height || 9999);
       if (location.search.indexOf('mobile=1') !== -1 || isPhoneUA || (isCoarse && hasTouch && minScreen <= 600)) {
         var sep = location.search ? '&' : '?';
-        var qs = location.search.indexOf('v=') !== -1 ? location.search : (location.search + sep + 'v=5');
+        var qs = location.search.indexOf('v=') !== -1 ? location.search : (location.search + sep + 'v=7');
         location.replace('mobile.html' + qs + location.hash);
       }
     })();
@@ -25,9 +25,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;1,700&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
 
   <link rel="preload" as="image" href="images/landing_hintergrund.webp" fetchpriority="high">
   <link rel="preload" as="image" href="images/logo.webp" fetchpriority="high">
@@ -981,49 +979,65 @@
     <div class="landing-layer" id="landing-layer">
       <img src="images/landing_hintergrund.webp" class="panel-hintergrund landing-hintergrund active" id="landing-bg"
         alt="Landingpage Hintergrund" fetchpriority="high" decoding="async">
-      <img src="images/me.webp" class="landing-portrait" id="landing-portrait" alt="K. Janusz Portrait" decoding="async">
-      <img src="images/X_CodeIndex.webp" class="landing-dvd" id="landing-dvd" alt="" aria-hidden="true" decoding="async">
+      <img src="images/me.webp" class="landing-portrait" id="landing-portrait" alt="K. Janusz Portrait"
+        decoding="async">
+      <img src="images/X_CodeIndex.webp" class="landing-dvd" id="landing-dvd" alt="" aria-hidden="true"
+        decoding="async">
       <div class="landing-about-box" id="landing-about-box">
-        <img src="images/description_background.webp" class="landing-about-bg" alt="" aria-hidden="true" decoding="async">
+        <img src="images/description_background.webp" class="landing-about-bg" alt="" aria-hidden="true"
+          decoding="async">
         <p class="landing-about-text" lang="en">Hey there! I’m Kasper, a graphic designer based in Potsdam, Germany. In
           my practice I primarily focus on Editorial Design and Typography, with a tendency to experimental approaches.
           This website is a selection of my latest&nbsp;work.</p>
       </div>
-      <img src="images/logo.webp" class="landing-logo" id="landing-logo" alt="K. Janusz Logo" fetchpriority="high" decoding="async">
+      <img src="images/logo.webp" class="landing-logo" id="landing-logo" alt="K. Janusz Logo" fetchpriority="high"
+        decoding="async">
     </div>
 
     <div class="projects-layer" id="projects-layer">
       <img src="images/fragments.webp" class="bg-fragments" alt="Fragmente" decoding="async">
 
-      <img data-src="images/1_hintergrund.webp" class="panel-hintergrund" id="panel1-bg" alt="Projekt 1 Hintergrund" decoding="async">
-      <img data-src="images/2_hintergrund.webp" class="panel-hintergrund" id="panel2-bg" alt="Projekt 2 Hintergrund" decoding="async">
-      <img data-src="images/3_hintergrund.webp" class="panel-hintergrund" id="panel3-bg" alt="Projekt 3 Hintergrund" decoding="async">
-      <img data-src="images/4_hintergrund.webp" class="panel-hintergrund" id="panel4-bg" alt="Projekt 4 Hintergrund" decoding="async">
-      <img data-src="images/5_hintergrund.webp" class="panel-hintergrund" id="panel5-bg" alt="Projekt 5 Hintergrund" decoding="async">
+      <img data-src="images/1_hintergrund.webp" class="panel-hintergrund" id="panel1-bg" alt="Projekt 1 Hintergrund"
+        decoding="async">
+      <img data-src="images/2_hintergrund.webp" class="panel-hintergrund" id="panel2-bg" alt="Projekt 2 Hintergrund"
+        decoding="async">
+      <img data-src="images/3_hintergrund.webp" class="panel-hintergrund" id="panel3-bg" alt="Projekt 3 Hintergrund"
+        decoding="async">
+      <img data-src="images/4_hintergrund.webp" class="panel-hintergrund" id="panel4-bg" alt="Projekt 4 Hintergrund"
+        decoding="async">
+      <img data-src="images/5_hintergrund.webp" class="panel-hintergrund" id="panel5-bg" alt="Projekt 5 Hintergrund"
+        decoding="async">
 
       <img data-src="images/1_type_2.webp" class="type-layer" id="type-1-2" data-panel="btn4" data-anchor="bottom-right"
         alt="" decoding="async">
-      <img data-src="images/1_type_1.webp" class="type-layer" id="type-1-1" data-panel="btn4" data-anchor="top-left" alt="" decoding="async">
+      <img data-src="images/1_type_1.webp" class="type-layer" id="type-1-1" data-panel="btn4" data-anchor="top-left"
+        alt="" decoding="async">
 
       <img data-src="images/2_type_2.webp" class="type-layer" id="type-2-2" data-panel="btn2" data-anchor="bottom-right"
         alt="" decoding="async">
-      <img data-src="images/2_type_1.webp" class="type-layer" id="type-2-1" data-panel="btn2" data-anchor="top-left" alt="" decoding="async">
+      <img data-src="images/2_type_1.webp" class="type-layer" id="type-2-1" data-panel="btn2" data-anchor="top-left"
+        alt="" decoding="async">
 
       <img data-src="images/3_type_3.webp" class="type-layer" id="type-3-3" data-panel="btn3" data-anchor="bottom-right"
         alt="" decoding="async">
-      <img data-src="images/3_type_2.webp" class="type-layer" id="type-3-2" data-panel="btn3" data-anchor="top-right" alt="" decoding="async">
-      <img data-src="images/3_type_1.webp" class="type-layer" id="type-3-1" data-panel="btn3" data-anchor="top-left" alt="" decoding="async">
+      <img data-src="images/3_type_2.webp" class="type-layer" id="type-3-2" data-panel="btn3" data-anchor="top-right"
+        alt="" decoding="async">
+      <img data-src="images/3_type_1.webp" class="type-layer" id="type-3-1" data-panel="btn3" data-anchor="top-left"
+        alt="" decoding="async">
 
       <img data-src="images/4_type_3.webp" class="type-layer" id="type-4-3" data-panel="btn5" data-anchor="bottom-right"
         alt="" decoding="async">
       <img data-src="images/4_type_2.webp" class="type-layer" id="type-4-2" data-panel="btn5" data-anchor="below"
         data-target="type-4-1" alt="" decoding="async">
-      <img data-src="images/4_type_1.webp" class="type-layer" id="type-4-1" data-panel="btn5" data-anchor="top-left" alt="" decoding="async">
+      <img data-src="images/4_type_1.webp" class="type-layer" id="type-4-1" data-panel="btn5" data-anchor="top-left"
+        alt="" decoding="async">
 
       <img data-src="images/5_type_3.webp" class="type-layer" id="type-5-3" data-panel="btn1" data-anchor="bottom-right"
         alt="" decoding="async">
-      <img data-src="images/5_type_2.webp" class="type-layer" id="type-5-2" data-panel="btn1" data-anchor="top-left" alt="" decoding="async">
-      <img data-src="images/5_type_1.webp" class="type-layer" id="type-5-1" data-panel="btn1" data-anchor="top-center" alt="" decoding="async">
+      <img data-src="images/5_type_2.webp" class="type-layer" id="type-5-2" data-panel="btn1" data-anchor="top-left"
+        alt="" decoding="async">
+      <img data-src="images/5_type_1.webp" class="type-layer" id="type-5-1" data-panel="btn1" data-anchor="top-center"
+        alt="" decoding="async">
 
       <div class="description-bg-clip" id="description-bg-clip">
         <img src="images/description_background.webp" class="description-bg-img" id="description-bg-img"
@@ -1261,10 +1275,12 @@
             <section class="legal-section">
               <h3>Liability for Content</h3>
               <p>
-                The contents of this website have been created with care. However, I cannot guarantee the accuracy, completeness or timeliness of the information provided.
+                The contents of this website have been created with care. However, I cannot guarantee the accuracy,
+                completeness or timeliness of the information provided.
               </p>
               <p>
-                As a service provider, I am responsible for my own content in accordance with general laws. Obligations to remove or block the use of information under applicable law remain unaffected.
+                As a service provider, I am responsible for my own content in accordance with general laws. Obligations
+                to remove or block the use of information under applicable law remain unaffected.
               </p>
               <p>
                 Upon becoming aware of any legal violations, I will remove the relevant content immediately.
@@ -1274,62 +1290,84 @@
             <section class="legal-section">
               <h3>Liability for Links</h3>
               <p>
-                This website contains links to external third-party websites, including YouTube and Vimeo, over whose content I have no influence. Therefore, I cannot assume liability for external content. The respective provider or operator is responsible for the content of linked pages.
+                This website contains links to external third-party websites, including YouTube and Vimeo, over whose
+                content I have no influence. Therefore, I cannot assume liability for external content. The respective
+                provider or operator is responsible for the content of linked pages.
               </p>
               <p>
-                The linked pages were checked for possible legal violations at the time the links were added. No illegal content was identifiable at that time.
+                The linked pages were checked for possible legal violations at the time the links were added. No illegal
+                content was identifiable at that time.
               </p>
               <p>
-                Permanent monitoring of linked pages is not reasonable without specific indications of legal violations. Upon becoming aware of any such violations, I will remove the respective links immediately.
+                Permanent monitoring of linked pages is not reasonable without specific indications of legal violations.
+                Upon becoming aware of any such violations, I will remove the respective links immediately.
               </p>
             </section>
 
             <section class="legal-section">
               <h3>Copyright</h3>
               <p>
-                The content and works created by me on this website are subject to German copyright law. Reproduction, editing, distribution or any other use beyond the limits of copyright law requires the prior consent of the respective rights holder.
+                The content and works created by me on this website are subject to German copyright law. Reproduction,
+                editing, distribution or any other use beyond the limits of copyright law requires the prior consent of
+                the respective rights holder.
               </p>
               <p>
-                Where content has been created by third parties or in collaboration with others, the rights of the respective creators are respected. Contributions and collaborators are credited where applicable.
+                Where content has been created by third parties or in collaboration with others, the rights of the
+                respective creators are respected. Contributions and collaborators are credited where applicable.
               </p>
               <p>
-                If you become aware of a possible copyright infringement, please contact me. Upon becoming aware of any legal violations, I will review the matter and remove or correct the relevant content where necessary.
+                If you become aware of a possible copyright infringement, please contact me. Upon becoming aware of any
+                legal violations, I will review the matter and remove or correct the relevant content where necessary.
               </p>
             </section>
 
             <section class="legal-section">
               <h3>Reservation of Rights / No AI Training (&sect; 44b (3) UrhG)</h3>
               <p>
-                The rights holder expressly reserves all rights regarding the use of any content on this website&mdash;in particular images, photographs, graphics, layouts, typography, texts and source code&mdash;for text and data mining pursuant to &sect; 44b (3) of the German Copyright Act (UrhG) and Article 4 (3) of Directive (EU) 2019/790 (DSM Directive), as well as Article 53 (1) (c) of Regulation (EU) 2024/1689 (EU AI Act).
+                The rights holder expressly reserves all rights regarding the use of any content on this
+                website&mdash;in particular images, photographs, graphics, layouts, typography, texts and source
+                code&mdash;for text and data mining pursuant to &sect; 44b (3) of the German Copyright Act (UrhG) and
+                Article 4 (3) of Directive (EU) 2019/790 (DSM Directive), as well as Article 53 (1) (c) of Regulation
+                (EU) 2024/1689 (EU AI Act).
               </p>
               <p>
-                In particular, the automated scraping, crawling, extraction, reproduction or other use of any content on this website for the development, training, fine-tuning, validation or evaluation of artificial intelligence (AI) systems, machine learning models or generative AI models is strictly prohibited without the prior explicit written consent of the rights holder.
+                In particular, the automated scraping, crawling, extraction, reproduction or other use of any content on
+                this website for the development, training, fine-tuning, validation or evaluation of artificial
+                intelligence (AI) systems, machine learning models or generative AI models is strictly prohibited
+                without the prior explicit written consent of the rights holder.
               </p>
               <p>
-                This reservation of rights is also declared in machine-readable form within the website&rsquo;s metadata.
+                This reservation of rights is also declared in machine-readable form within the website&rsquo;s
+                metadata.
               </p>
             </section>
 
             <section class="legal-section">
               <h3>Privacy Policy</h3>
               <p>
-                This website is hosted via GitHub Pages, provided by GitHub, Inc. When visiting this website, technical data such as IP addresses and access information may be processed by GitHub for the provision and security of the service.
+                This website is hosted via GitHub Pages, provided by GitHub, Inc. When visiting this website, technical
+                data such as IP addresses and access information may be processed by GitHub for the provision and
+                security of the service.
               </p>
               <p>
-                This website may use Google Fonts. If fonts are loaded directly from Google's servers, technical information, including your IP address, may be transmitted to Google.
+                This website may use Google Fonts. If fonts are loaded directly from Google's servers, technical
+                information, including your IP address, may be transmitted to Google.
               </p>
               <p>
                 For further information, please refer to Google's Privacy Policy:<br>
-                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a>
+                <a href="https://policies.google.com/privacy" target="_blank"
+                  rel="noopener">https://policies.google.com/privacy</a>
               </p>
               <p>
-                Videos from YouTube and Vimeo are linked externally and are not embedded on this website. Data is only transmitted to these platforms when you follow the respective links.
+                Videos from YouTube and Vimeo are linked externally and are not embedded on this website. Data is only
+                transmitted to these platforms when you follow the respective links.
               </p>
               <p>
                 If you contact me via email, your information will only be used to respond to your enquiry.
               </p>
               <p>
-                For questions regarding data protection, please contact me at the <a href="mailto:kasper.stromberger@icloud.com">email address provided above</a>.
+                For questions regarding data protection, please contact me at the <a
+                  href="mailto:kasper.stromberger@icloud.com">email address provided above</a>.
               </p>
             </section>
           </div>
