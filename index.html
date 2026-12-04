@@ -13,7 +13,9 @@
       var hasTouch = (navigator.maxTouchPoints || 0) > 0;
       var minScreen = Math.min(window.screen.width || 9999, window.screen.height || 9999);
       if (location.search.indexOf('mobile=1') !== -1 || isPhoneUA || (isCoarse && hasTouch && minScreen <= 600)) {
-        location.replace('mobile.html' + location.search + location.hash);
+        var sep = location.search ? '&' : '?';
+        var qs = location.search.indexOf('v=') !== -1 ? location.search : (location.search + sep + 'v=4');
+        location.replace('mobile.html' + qs + location.hash);
       }
     })();
   </script>
