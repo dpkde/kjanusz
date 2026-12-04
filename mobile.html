@@ -233,9 +233,9 @@
     .landing-portrait {
       position: absolute;
       bottom: 0;
-      left: 52%;
-      transform: translateX(-35%);
-      height: min(68dvh, 520px);
+      left: 50%;
+      transform: translateX(-55%);
+      height: min(82dvh, 660px);
       width: auto;
       z-index: 3;
       pointer-events: none;
@@ -523,9 +523,16 @@
       z-index: 0;
     }
 
-    .desc-scroll {
+    .desc-scroll-wrap {
       position: relative;
       z-index: 1;
+      height: 100%;
+      width: 100%;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 7%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 7%);
+    }
+
+    .desc-scroll {
       height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
@@ -533,8 +540,6 @@
       touch-action: pan-y;
       overscroll-behavior: contain;
       padding: 28px 16px calc(36px + var(--safe-bottom));
-      mask-image: linear-gradient(to bottom, transparent 0%, black 7%);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 7%);
     }
 
     .panel-description {
@@ -817,7 +822,8 @@
       <div class="desc-sheet" id="desc-sheet">
         <img src="images/mobile/description_background.webp" class="desc-sheet-bg" alt="" aria-hidden="true"
           decoding="async">
-        <div class="desc-scroll" id="desc-scroll">
+        <div class="desc-scroll-wrap">
+          <div class="desc-scroll" id="desc-scroll">
 
           <!-- Panel 1: TG Flyer (btn4) -->
           <div class="panel-description" id="panel1-description">
@@ -988,6 +994,7 @@
             </div>
           </div>
 
+          </div>
         </div>
       </div>
     </div>
@@ -1504,44 +1511,30 @@
       }
     }, { passive: false });
 
-    // 2. Projects panoramic touch drag + inertia (+ deliberate swipe back to About)
+    // 2. Projects panoramic touch drag + inertia (ohne Swipe-Zurueck zu About)
     let panActive = false;
     let panStartX = 0;
-    let panStartY = 0;
     let panLastX = 0;
     let panLastTime = 0;
     let panVelX = 0;
-    let panStartedAtStartEdge = false;
     let panMoved = false;
+    let lastTouchTime = 0;
 
-    function startPan(clientX, clientY) {
+    function startPan(clientX) {
       if (currentView !== 'projects' || isViewTransitioning || !activePanelId) return;
       stopInertia();
-      const p = panels[activePanelId];
       panActive = true;
       panStartX = panLastX = clientX;
-      panStartY = clientY;
       panLastTime = performance.now();
       panVelX = 0;
       panMoved = false;
-      panStartedAtStartEdge = !p.zoomed && p.scrollOffset <= 1;
     }
 
-    function movePan(clientX, clientY, e) {
+    function movePan(clientX, e) {
       if (!panActive || !activePanelId) return;
       const p = panels[activePanelId];
-      const dxTotal = clientX - panStartX;
-      const dyTotal = clientY - panStartY;
-
-      if (Math.abs(dxTotal) > 6 || Math.abs(dyTotal) > 6) {
+      if (Math.abs(clientX - panStartX) > 6) {
         panMoved = true;
-      }
-
-      // Only trigger return to About on a deliberate almost-vertical downward swipe
-      if (!p.zoomed && dyTotal > 72 && Math.abs(dxTotal) < 28) {
-        panActive = false;
-        switchView('about', true);
-        return;
       }
 
       if (e && e.cancelable) e.preventDefault();
@@ -1552,12 +1545,6 @@
       panVelX = stepDx / dt; // px/ms
       panLastX = clientX;
       panLastTime = now;
-
-      if (panStartedAtStartEdge && dxTotal > 72 && Math.abs(dyTotal) < 42 && !p.zoomed) {
-        panActive = false;
-        switchView('about', true);
-        return;
-      }
 
       p.scrollOffset -= stepDx;
       clampAndApplyPanel(p);
@@ -1598,15 +1585,23 @@
     }
 
     panelStage.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) startPan(e.touches[0].clientX, e.touches[0].clientY);
+      lastTouchTime = performance.now();
+      if (e.touches.length === 1) startPan(e.touches[0].clientX);
     }, { passive: true });
 
     panelStage.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 1) movePan(e.touches[0].clientX, e.touches[0].clientY, e);
+      lastTouchTime = performance.now();
+      if (e.touches.length === 1) movePan(e.touches[0].clientX, e);
     }, { passive: false });
 
-    panelStage.addEventListener('touchend', endPan, { passive: true });
-    panelStage.addEventListener('touchcancel', endPan, { passive: true });
+    panelStage.addEventListener('touchend', () => {
+      lastTouchTime = performance.now();
+      endPan();
+    }, { passive: true });
+    panelStage.addEventListener('touchcancel', () => {
+      lastTouchTime = performance.now();
+      endPan();
+    }, { passive: true });
 
     panelStage.addEventListener('wheel', (e) => {
       if (currentView !== 'projects' || !activePanelId) return;
@@ -1617,14 +1612,15 @@
       clampAndApplyPanel(p);
     }, { passive: false });
 
-    // Also allow mouse drag & wheel if someone tests mobile.html on desktop
+    // Also allow mouse drag if testing mobile.html on desktop (ignore synthetic post-touch events)
     let mouseDownPan = false;
     panelStage.addEventListener('mousedown', (e) => {
+      if (lastTouchTime && performance.now() - lastTouchTime < 700) return;
       mouseDownPan = true;
-      startPan(e.clientX, e.clientY);
+      startPan(e.clientX);
     });
     window.addEventListener('mousemove', (e) => {
-      if (mouseDownPan) movePan(e.clientX, e.clientY, e);
+      if (mouseDownPan) movePan(e.clientX, e);
     });
     window.addEventListener('mouseup', () => {
       if (mouseDownPan) {
