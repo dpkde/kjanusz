@@ -723,14 +723,13 @@
       text-underline-offset: 3px;
     }
 
-    /* ---- Loading Screen (im Stil der Website) ---- */
+    /* ---- Loading Screen (silberner Hintergrund + Website-Typo) ---- */
     .loading-screen {
       position: fixed;
       inset: 0;
       z-index: 900;
-      background: #000;
+      background: linear-gradient(145deg, #dcdcdc 0%, #b5b5b5 48%, #8c8c8c 100%);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
@@ -741,26 +740,6 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-    }
-
-    .loading-screen-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .loading-box {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      padding: 20px;
     }
 
     .loading-label {
@@ -774,6 +753,7 @@
       transform: scaleX(var(--about-type-stretch-x));
       transform-origin: center center;
       user-select: none;
+      padding: 20px;
       text-shadow:
         0.09em 0 0.015em var(--about-type-outline),
         0.065em 0.065em 0.015em var(--about-type-outline),
@@ -784,35 +764,12 @@
         0 -0.09em 0.015em var(--about-type-outline),
         0.065em -0.065em 0.015em var(--about-type-outline);
     }
-
-    .loading-bar-track {
-      width: min(260px, 70vw);
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(120, 120, 120, 0.35);
-      box-shadow: 0 0 10px rgba(74, 255, 54, 0.45);
-      overflow: hidden;
-    }
-
-    .loading-bar-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #ff00e5, #4aff36);
-      box-shadow: 0 0 12px #4aff36;
-      transition: width 0.2s ease;
-    }
   </style>
 </head>
 
 <body>
   <div class="loading-screen" id="loading-screen" aria-live="polite">
-    <img src="images/mobile/hintergrund.webp" class="loading-screen-bg" alt="" aria-hidden="true">
-    <div class="loading-box">
-      <div class="loading-label" id="loading-label">LOADING ... 0%</div>
-      <div class="loading-bar-track">
-        <div class="loading-bar-fill" id="loading-bar-fill"></div>
-      </div>
-    </div>
+    <div class="loading-label" id="loading-label">LOADING ... 0%</div>
   </div>
   <div class="stage view-about" id="stage">
     <img src="images/mobile/hintergrund.webp" class="bg-hintergrund" alt="Hintergrund" decoding="async">
@@ -1339,6 +1296,10 @@
           panel.bg.dataset.bound = '1';
           panel.bg.addEventListener('load', () => {
             if (activePanelId === panelId) {
+              if (panel.bg.dataset.pendingEndAlign === '1') {
+                delete panel.bg.dataset.pendingEndAlign;
+                panel.scrollOffset = getMaxScrollOffset(panel);
+              }
               clampAndApplyPanel(panel);
             }
           });
@@ -1442,7 +1403,8 @@
       navBtns.forEach((b) => b.classList.toggle('selected', b.id === id));
     }
 
-    function activatePanel(btnId) {
+    function activatePanel(btnId, options) {
+      const startAtEnd = Boolean(options && options.startAtEnd);
       stopInertia();
       loadPanelAssets(btnId);
 
@@ -1450,7 +1412,17 @@
         const p = panels[id];
         const on = id === btnId;
         p.zoomed = false;
-        p.scrollOffset = 0;
+        if (on && startAtEnd) {
+          if (p.bg.naturalWidth > 0) {
+            p.scrollOffset = getMaxScrollOffset(p);
+          } else {
+            p.scrollOffset = 0;
+            p.bg.dataset.pendingEndAlign = '1';
+          }
+        } else {
+          delete p.bg.dataset.pendingEndAlign;
+          p.scrollOffset = 0;
+        }
         p.bg.classList.remove('zooming');
         p.bg.classList.toggle('active', on);
         p.typeLayers.forEach((el) => el.classList.toggle('active', on));
@@ -1646,40 +1618,26 @@
 
     // 2. Projects: NUR vertikales Wischen (Touch) / Mausrad scrollt das Panorama horizontal
     const VERTICAL_PAN_MULTIPLIER = 1.65;
-    const PANEL_ORDER = ['btn1', 'btn2', 'btn3', 'btn4', 'btn5'];
     let panActive = false;
     let panStartY = 0;
     let panLastY = 0;
     let panLastTime = 0;
     let panVelY = 0;
     let panMoved = false;
-    let panStartedAtEnd = false;
     let lastTouchTime = 0;
 
     function getKeyByPanel(panel) {
       return Object.keys(panels).find((k) => panels[k] === panel);
     }
 
-    function advanceToNextPanel() {
-      const idx = PANEL_ORDER.indexOf(activePanelId);
-      if (idx >= 0 && idx + 1 < PANEL_ORDER.length) {
-        activatePanel(PANEL_ORDER[idx + 1]);
-        return true;
-      }
-      return false;
-    }
-
     function startVerticalPan(clientY) {
       if (currentView !== 'projects' || isViewTransitioning || !activePanelId) return;
       stopInertia();
-      const p = panels[activePanelId];
-      const maxOff = getMaxScrollOffset(p);
       panActive = true;
       panStartY = panLastY = clientY;
       panLastTime = performance.now();
       panVelY = 0;
       panMoved = false;
-      panStartedAtEnd = !p.zoomed && maxOff > 10 && p.scrollOffset >= maxOff - 1;
     }
 
     function moveVerticalPan(clientY, e) {
@@ -1690,12 +1648,6 @@
       }
       if (p.zoomed) return; // Bei geoeffneter Description Hintergrund-Scrollen sperren
       if (e && e.cancelable) e.preventDefault();
-
-      if (panStartedAtEnd && (panStartY - clientY) > 60) {
-        panActive = false;
-        advanceToNextPanel();
-        return;
-      }
 
       const now = performance.now();
       const dt = Math.max(1, now - panLastTime);
@@ -1978,7 +1930,6 @@
     (function initLoadingScreen() {
       const screen = document.getElementById('loading-screen');
       const label = document.getElementById('loading-label');
-      const fill = document.getElementById('loading-bar-fill');
       if (!screen) return;
 
       const imgs = [
@@ -1997,7 +1948,6 @@
       function updateProgress() {
         const pct = Math.min(100, Math.round((done / total) * 100));
         if (label) label.textContent = `LOADING ... ${pct}%`;
-        if (fill) fill.style.width = `${pct}%`;
         if (done >= total) dismiss();
       }
 
@@ -2005,7 +1955,6 @@
         if (finished) return;
         finished = true;
         if (label) label.textContent = 'LOADING ... 100%';
-        if (fill) fill.style.width = '100%';
         setTimeout(() => {
           screen.classList.add('is-hidden');
         }, 140);

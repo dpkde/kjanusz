@@ -969,17 +969,15 @@
       }
     }
 
-    /* ---- Loading Screen (im Stil der Website) ---- */
+    /* ---- Loading Screen (silberner Hintergrund + Website-Typo) ---- */
     .loading-screen {
       position: fixed;
       inset: 0;
       z-index: 900;
-      background: #000;
+      background: linear-gradient(145deg, #dcdcdc 0%, #b5b5b5 48%, #8c8c8c 100%);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
       transition: opacity 0.45s ease, visibility 0.45s ease;
       overflow: hidden;
     }
@@ -988,26 +986,6 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-    }
-
-    .loading-screen-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .loading-box {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 24px;
     }
 
     .loading-label {
@@ -1021,6 +999,7 @@
       transform: scaleX(var(--about-type-stretch-x));
       transform-origin: center center;
       user-select: none;
+      padding: 20px;
       text-shadow:
         0.09em 0 0.015em var(--about-type-outline),
         0.065em 0.065em 0.015em var(--about-type-outline),
@@ -1031,36 +1010,13 @@
         0 -0.09em 0.015em var(--about-type-outline),
         0.065em -0.065em 0.015em var(--about-type-outline);
     }
-
-    .loading-bar-track {
-      width: min(320px, 68vw);
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(120, 120, 120, 0.35);
-      box-shadow: 0 0 10px rgba(74, 255, 54, 0.45);
-      overflow: hidden;
-    }
-
-    .loading-bar-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #ff00e5, #4aff36);
-      box-shadow: 0 0 12px #4aff36;
-      transition: width 0.2s ease;
-    }
   </style>
 </head>
 
 <body>
 
   <div class="loading-screen" id="loading-screen" aria-live="polite">
-    <img src="images/hintergrund.webp" class="loading-screen-bg" alt="" aria-hidden="true">
-    <div class="loading-box">
-      <div class="loading-label" id="loading-label">LOADING ... 0%</div>
-      <div class="loading-bar-track">
-        <div class="loading-bar-fill" id="loading-bar-fill"></div>
-      </div>
-    </div>
+    <div class="loading-label" id="loading-label">LOADING ... 0%</div>
   </div>
 
   <div class="stage view-about">
@@ -1719,13 +1675,23 @@
     let prevWasMobile = isMobileLayout();
     let isViewTransitioning = false;
     let viewTransitionTimer = null;
-    let awaitingFreshProjectWheel = false;
-    let lastTransitionWheelTime = 0;
-    let awaitingFreshAboutWheel = false;
-    let lastProjectsBackWheelTime = 0;
-    let awaitingFreshNextWheel = false;
-    let lastNextWheelTime = 0;
-    const PANEL_ORDER = ['btn1', 'btn2', 'btn3', 'btn4', 'btn5'];
+    const wheelGuard = { active: false, startTime: 0, lastEventTime: 0, prevAbs: 0, minUntil: 0 };
+    const backGuard = { active: false, startTime: 0, lastEventTime: 0, prevAbs: 0 };
+
+    function armWheelGuard(now, delta, minMs) {
+      wheelGuard.active = true;
+      wheelGuard.startTime = now;
+      wheelGuard.lastEventTime = now;
+      wheelGuard.prevAbs = Math.abs(delta);
+      wheelGuard.minUntil = now + (minMs || 350);
+    }
+
+    function armBackGuard(now, delta) {
+      backGuard.active = true;
+      backGuard.startTime = now;
+      backGuard.lastEventTime = now;
+      backGuard.prevAbs = Math.abs(delta);
+    }
     function getViewSlideDurationMs() {
       const raw = getComputedStyle(document.documentElement)
         .getPropertyValue('--view-slide-duration')
@@ -1792,11 +1758,9 @@
       const animate = Boolean(options && options.animate);
       if (isViewTransitioning) return;
 
-      awaitingFreshAboutWheel = false;
-
       if (view === 'legal') {
-        awaitingFreshProjectWheel = false;
-        awaitingFreshNextWheel = false;
+        wheelGuard.active = false;
+        backGuard.active = false;
         finishViewTransition();
         // Panels vor dem Ausblenden (.view-legal -> display: none) deaktivieren,
         // damit clip.offsetHeight fuer hideDescriptionInstant() noch korrekt ist
@@ -1817,7 +1781,7 @@
       }
 
       if (view === 'about') {
-        awaitingFreshProjectWheel = false;
+        backGuard.active = false;
         if (animate && currentView === 'about') return;
 
         if (!animate || !landingLayer || !projectsLayer) {
@@ -2321,6 +2285,11 @@
           panel.bg.dataset.transformBound = '1';
           panel.bg.addEventListener('load', () => {
             if (panel.active) {
+              if (panel.bg.dataset.pendingEndAlign === '1') {
+                delete panel.bg.dataset.pendingEndAlign;
+                const minOff = isMobileLayout() ? MOBILE_SCROLL_MIN_PX : 0;
+                panel.scrollOffset = Math.max(minOff, getMaxScrollOffset(panel));
+              }
               applyPanelTransform(panel);
               layoutMobileBackgrounds();
             }
@@ -2355,9 +2324,10 @@
       schedule(warmUpRemainingPanels);
     });
 
-    function activatePanelFor(btnId) {
+    function activatePanelFor(btnId, options) {
+      const startAtEnd = Boolean(options && options.startAtEnd);
       loadPanelAssets(btnId);
-      awaitingFreshNextWheel = false;
+      backGuard.active = false;
       let previousWasZoomed = false;
       Object.keys(panels).forEach((id) => {
         if (id !== btnId && panels[id].active) {
@@ -2373,11 +2343,18 @@
           panel.zoomed = false;
           panel.descScrollOffset = 0;
 
-          // Fix: kein kuenstlicher Start-Offset mehr im Mobile-Layout - der
-          // Scroll beginnt immer bei 0, egal ob Desktop oder Mobile.
-          // Dadurch kann auch nicht mehr "weiter zurueck" gescrollt werden
-          // als der eigentliche Startpunkt.
-          panel.scrollOffset = isMobileLayout() ? MOBILE_SCROLL_MIN_PX : 0;
+          const minOff = isMobileLayout() ? MOBILE_SCROLL_MIN_PX : 0;
+          if (startAtEnd) {
+            if (panel.bg.naturalWidth > 0) {
+              panel.scrollOffset = Math.max(minOff, getMaxScrollOffset(panel));
+            } else {
+              panel.scrollOffset = minOff;
+              panel.bg.dataset.pendingEndAlign = '1';
+            }
+          } else {
+            delete panel.bg.dataset.pendingEndAlign;
+            panel.scrollOffset = minOff;
+          }
 
           panel.clip.style.visibility = 'visible';
           applyPanelTransform(panel);
@@ -2401,6 +2378,9 @@
       });
 
       activePanelId = btnId;
+      lastActivePanelId = btnId;
+      const targetEntry = buttonData.find((b) => b.btn.id === btnId);
+      if (targetEntry) selectEntry(targetEntry);
       hideDescBgInstant();
       arrowBtn.classList.add('visible');
 
@@ -2420,7 +2400,7 @@
     }
 
     function deactivateAllPanels() {
-      awaitingFreshNextWheel = false;
+      backGuard.active = false;
       Object.keys(panels).forEach((id) => {
         const panel = panels[id];
         panel.active = false;
@@ -2575,6 +2555,7 @@
           : isOpaqueAtDesktop(entry.canvas, entry.ctx, entry.img.getBoundingClientRect(), e.clientX, e.clientY);
 
         if (opaque) {
+          wheelGuard.active = false;
           lastActivePanelId = entry.btn.id;
           showPressed(entry);
           selectEntry(entry);
@@ -2613,30 +2594,39 @@
       e.preventDefault();
 
       const now = performance.now();
+      const rawDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
 
       if (isViewTransitioning) {
-        lastTransitionWheelTime = now;
+        if (wheelGuard.active) {
+          wheelGuard.lastEventTime = now;
+          wheelGuard.prevAbs = Math.abs(rawDelta);
+        }
         return;
+      }
+
+      if (wheelGuard.active) {
+        const gap = now - wheelGuard.lastEventTime;
+        const curAbs = Math.abs(rawDelta);
+        wheelGuard.lastEventTime = now;
+
+        // Solange erster Scroll-Nachlauf (abklingende Trackpad-Traegheit) laeuft, blockieren;
+        // erst zweiter Scroll (Pause > 90ms, neuer Impuls oder Sicherheitslimit 1600ms) gibt frei
+        if (
+          now < wheelGuard.minUntil ||
+          (gap <= 90 && curAbs <= wheelGuard.prevAbs * 1.85 + 6 && (now - wheelGuard.startTime) <= 1600)
+        ) {
+          wheelGuard.prevAbs = curAbs;
+          return;
+        }
+        wheelGuard.active = false;
       }
 
       if (currentView === 'about') {
-        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-        if (delta > 4) {
-          awaitingFreshProjectWheel = true;
-          lastTransitionWheelTime = now;
+        if (rawDelta > 4) {
+          armWheelGuard(now, rawDelta, VIEW_SLIDE_DURATION);
           switchView('projects', { animate: true });
         }
         return;
-      }
-
-      if (awaitingFreshProjectWheel) {
-        // Trackpad-Nachlauf derselben Scroll-Geste vollstaendig abblocken,
-        // erst nach einer kurzen Scroll-Pause (neuer Scroll) freigeben
-        if (now - lastTransitionWheelTime < 180 && e.deltaY >= -4 && e.deltaX >= -4) {
-          lastTransitionWheelTime = now;
-          return;
-        }
-        awaitingFreshProjectWheel = false;
       }
 
       if (!activePanelId) return;
@@ -2657,62 +2647,38 @@
 
         applyDescriptionTransform(panel);
       } else {
-        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-
+        const delta = rawDelta;
         const maxOffset = getMaxScrollOffset(panel);
         const minOffset = isMobileLayout()
           ? (panel.zoomed ? MOBILE_ZOOM_SCROLL_MIN_PX : MOBILE_SCROLL_MIN_PX)
           : (panel.zoomed ? DESKTOP_ZOOM_EXTRA_SCROLL_PX : 0);
 
-        if (!panel.zoomed && delta < -4 && panel.scrollOffset <= minOffset + 0.5) {
-          if (awaitingFreshAboutWheel && (now - lastProjectsBackWheelTime < 180)) {
-            lastProjectsBackWheelTime = now;
-            return;
+        // Linkes Ende von Projekt 1 (btn1): erst beim ZWEITEN Scroll zurueck zu About
+        if (!panel.zoomed && activePanelId === 'btn1' && delta < 0 && panel.scrollOffset <= minOffset + 0.5) {
+          if (backGuard.active) {
+            const gap = now - backGuard.lastEventTime;
+            const curAbs = Math.abs(delta);
+            backGuard.lastEventTime = now;
+            if (gap <= 110 && curAbs <= backGuard.prevAbs * 1.85 + 6 && (now - backGuard.startTime) <= 1600) {
+              backGuard.prevAbs = curAbs;
+              return;
+            }
+            backGuard.active = false;
           }
-          awaitingFreshAboutWheel = false;
-          switchView('about', { animate: true });
+          if (delta < -3) {
+            armWheelGuard(now, rawDelta, VIEW_SLIDE_DURATION);
+            switchView('about', { animate: true });
+          }
           return;
-        }
-
-        // Wenn Projekt bis zum rechten Ende gescrollt wurde und weitergescrollt wird => naechstes Projekt
-        if (!panel.zoomed && maxOffset > 10 && delta > 4 && panel.scrollOffset >= maxOffset - 0.5) {
-          if (awaitingFreshNextWheel && (now - lastNextWheelTime < 180)) {
-            lastNextWheelTime = now;
-            return;
-          }
-          awaitingFreshNextWheel = false;
-          const nextIdx = PANEL_ORDER.indexOf(activePanelId) + 1;
-          if (nextIdx > 0 && nextIdx < PANEL_ORDER.length) {
-            const nextBtnId = PANEL_ORDER[nextIdx];
-            lastActivePanelId = nextBtnId;
-            const nextEntry = buttonData.find(b => b.btn.id === nextBtnId);
-            if (nextEntry) selectEntry(nextEntry);
-            awaitingFreshProjectWheel = true;
-            lastTransitionWheelTime = now;
-            activatePanelFor(nextBtnId);
-            return;
-          }
         }
 
         const prevOffset = panel.scrollOffset;
         panel.scrollOffset = Math.min(maxOffset, Math.max(minOffset, panel.scrollOffset + delta));
 
-        if (!panel.zoomed && delta < 0 && prevOffset > minOffset + 0.5 && panel.scrollOffset <= minOffset + 0.5) {
-          awaitingFreshAboutWheel = true;
-          lastProjectsBackWheelTime = now;
+        if (!panel.zoomed && activePanelId === 'btn1' && delta < 0 && prevOffset > minOffset + 0.5 && panel.scrollOffset <= minOffset + 0.5) {
+          armBackGuard(now, rawDelta);
         } else if (delta > 0 && panel.scrollOffset > minOffset + 0.5) {
-          awaitingFreshAboutWheel = false;
-        } else if (awaitingFreshAboutWheel && delta < 0 && (now - lastProjectsBackWheelTime < 180)) {
-          lastProjectsBackWheelTime = now;
-        }
-
-        if (!panel.zoomed && maxOffset > 10 && delta > 0 && prevOffset < maxOffset - 0.5 && panel.scrollOffset >= maxOffset - 0.5) {
-          awaitingFreshNextWheel = true;
-          lastNextWheelTime = now;
-        } else if (delta < 0 && panel.scrollOffset < maxOffset - 0.5) {
-          awaitingFreshNextWheel = false;
-        } else if (awaitingFreshNextWheel && delta > 0 && (now - lastNextWheelTime < 180)) {
-          lastNextWheelTime = now;
+          backGuard.active = false;
         }
 
         applyPanelTransform(panel);
@@ -3264,7 +3230,6 @@
     (function initLoadingScreen() {
       const screen = document.getElementById('loading-screen');
       const label = document.getElementById('loading-label');
-      const fill = document.getElementById('loading-bar-fill');
       if (!screen) return;
 
       const imgs = [
@@ -3283,7 +3248,6 @@
       function updateProgress() {
         const pct = Math.min(100, Math.round((done / total) * 100));
         if (label) label.textContent = `LOADING ... ${pct}%`;
-        if (fill) fill.style.width = `${pct}%`;
         if (done >= total) dismiss();
       }
 
@@ -3291,7 +3255,6 @@
         if (finished) return;
         finished = true;
         if (label) label.textContent = 'LOADING ... 100%';
-        if (fill) fill.style.width = '100%';
         setTimeout(() => {
           screen.classList.add('is-hidden');
         }, 140);
