@@ -968,10 +968,100 @@
         width: calc(100vw - (var(--landing-logo-mobile-margin) * 2));
       }
     }
+
+    /* ---- Loading Screen (im Stil der Website) ---- */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      overflow: hidden;
+    }
+
+    .loading-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loading-screen-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .loading-box {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 24px;
+    }
+
+    .loading-label {
+      font-family: 'Helvetica Neue', Helvetica, 'Archivo', Arial, sans-serif;
+      font-weight: 700;
+      font-style: italic;
+      font-size: clamp(24px, 3vw, 38px);
+      letter-spacing: -0.02em;
+      word-spacing: 0.14em;
+      color: var(--about-type-fill);
+      transform: scaleX(var(--about-type-stretch-x));
+      transform-origin: center center;
+      user-select: none;
+      text-shadow:
+        0.09em 0 0.015em var(--about-type-outline),
+        0.065em 0.065em 0.015em var(--about-type-outline),
+        0 0.09em 0.015em var(--about-type-outline),
+        -0.065em 0.065em 0.015em var(--about-type-outline),
+        -0.09em 0 0.015em var(--about-type-outline),
+        -0.065em -0.065em 0.015em var(--about-type-outline),
+        0 -0.09em 0.015em var(--about-type-outline),
+        0.065em -0.065em 0.015em var(--about-type-outline);
+    }
+
+    .loading-bar-track {
+      width: min(320px, 68vw);
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(120, 120, 120, 0.35);
+      box-shadow: 0 0 10px rgba(74, 255, 54, 0.45);
+      overflow: hidden;
+    }
+
+    .loading-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff00e5, #4aff36);
+      box-shadow: 0 0 12px #4aff36;
+      transition: width 0.2s ease;
+    }
   </style>
 </head>
 
 <body>
+
+  <div class="loading-screen" id="loading-screen" aria-live="polite">
+    <img src="images/hintergrund.webp" class="loading-screen-bg" alt="" aria-hidden="true">
+    <div class="loading-box">
+      <div class="loading-label" id="loading-label">LOADING ... 0%</div>
+      <div class="loading-bar-track">
+        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="stage view-about">
     <img src="images/hintergrund.webp" class="bg-hintergrund" alt="Hintergrund" decoding="async">
@@ -1633,6 +1723,9 @@
     let lastTransitionWheelTime = 0;
     let awaitingFreshAboutWheel = false;
     let lastProjectsBackWheelTime = 0;
+    let awaitingFreshNextWheel = false;
+    let lastNextWheelTime = 0;
+    const PANEL_ORDER = ['btn1', 'btn2', 'btn3', 'btn4', 'btn5'];
     function getViewSlideDurationMs() {
       const raw = getComputedStyle(document.documentElement)
         .getPropertyValue('--view-slide-duration')
@@ -1703,7 +1796,11 @@
 
       if (view === 'legal') {
         awaitingFreshProjectWheel = false;
+        awaitingFreshNextWheel = false;
         finishViewTransition();
+        // Panels vor dem Ausblenden (.view-legal -> display: none) deaktivieren,
+        // damit clip.offsetHeight fuer hideDescriptionInstant() noch korrekt ist
+        deactivateAllPanels();
         currentView = 'legal';
         stage.classList.remove('view-about', 'view-projects');
         stage.classList.add('view-legal');
@@ -1713,7 +1810,6 @@
         if (legalScrollEl) {
           legalScrollEl.scrollTop = 0;
         }
-        deactivateAllPanels();
         if (selectedNavBtn) selectedNavBtn.classList.remove('selected');
         selectedNavBtn = document.getElementById('btn-legal-notes');
         if (selectedNavBtn) selectedNavBtn.classList.add('selected');
@@ -2149,8 +2245,8 @@
 
     function hideDescriptionInstant(panel) {
       panel.description.classList.remove('sliding');
-      const hiddenY = panel.clip.offsetHeight || 0;
-      panel.description.style.transform = `translateY(${hiddenY}px)`;
+      const clipH = panel.clip.offsetHeight;
+      panel.description.style.transform = clipH > 0 ? `translateY(${clipH}px)` : 'translateY(110vh)';
     }
 
     function updateDescBgLayout() {
@@ -2261,6 +2357,7 @@
 
     function activatePanelFor(btnId) {
       loadPanelAssets(btnId);
+      awaitingFreshNextWheel = false;
       let previousWasZoomed = false;
       Object.keys(panels).forEach((id) => {
         if (id !== btnId && panels[id].active) {
@@ -2282,6 +2379,7 @@
           // als der eigentliche Startpunkt.
           panel.scrollOffset = isMobileLayout() ? MOBILE_SCROLL_MIN_PX : 0;
 
+          panel.clip.style.visibility = 'visible';
           applyPanelTransform(panel);
           updateDescriptionLayout(panel);
           hideDescriptionInstant(panel);
@@ -2289,11 +2387,11 @@
           panel.typeLayers.forEach((el) => el.classList.add('active'));
 
           panel.extra.forEach((el) => el.classList.add('active'));
-        } else if (panel.active) {
+        } else {
           panel.active = false;
           panel.zoomed = false;
           panel.descScrollOffset = 0;
-          updateDescriptionLayout(panel);
+          panel.clip.style.visibility = 'hidden';
           hideDescriptionInstant(panel);
           panel.bg.classList.remove('active');
           panel.typeLayers.forEach((el) => el.classList.remove('active'));
@@ -2322,19 +2420,19 @@
     }
 
     function deactivateAllPanels() {
+      awaitingFreshNextWheel = false;
       Object.keys(panels).forEach((id) => {
         const panel = panels[id];
-        if (panel.active) {
-          panel.active = false;
-          panel.zoomed = false;
-          panel.descScrollOffset = 0;
-          updateDescriptionLayout(panel);
-          hideDescriptionInstant(panel);
-          panel.bg.classList.remove('active');
-          panel.typeLayers.forEach((el) => el.classList.remove('active'));
+        panel.active = false;
+        panel.zoomed = false;
+        panel.descScrollOffset = 0;
+        panel.clip.style.visibility = 'hidden';
+        updateDescriptionLayout(panel);
+        hideDescriptionInstant(panel);
+        panel.bg.classList.remove('active');
+        panel.typeLayers.forEach((el) => el.classList.remove('active'));
 
-          panel.extra.forEach((el) => el.classList.remove('active'));
-        }
+        panel.extra.forEach((el) => el.classList.remove('active'));
       });
 
       activePanelId = null;
@@ -2576,6 +2674,26 @@
           return;
         }
 
+        // Wenn Projekt bis zum rechten Ende gescrollt wurde und weitergescrollt wird => naechstes Projekt
+        if (!panel.zoomed && maxOffset > 10 && delta > 4 && panel.scrollOffset >= maxOffset - 0.5) {
+          if (awaitingFreshNextWheel && (now - lastNextWheelTime < 180)) {
+            lastNextWheelTime = now;
+            return;
+          }
+          awaitingFreshNextWheel = false;
+          const nextIdx = PANEL_ORDER.indexOf(activePanelId) + 1;
+          if (nextIdx > 0 && nextIdx < PANEL_ORDER.length) {
+            const nextBtnId = PANEL_ORDER[nextIdx];
+            lastActivePanelId = nextBtnId;
+            const nextEntry = buttonData.find(b => b.btn.id === nextBtnId);
+            if (nextEntry) selectEntry(nextEntry);
+            awaitingFreshProjectWheel = true;
+            lastTransitionWheelTime = now;
+            activatePanelFor(nextBtnId);
+            return;
+          }
+        }
+
         const prevOffset = panel.scrollOffset;
         panel.scrollOffset = Math.min(maxOffset, Math.max(minOffset, panel.scrollOffset + delta));
 
@@ -2586,6 +2704,15 @@
           awaitingFreshAboutWheel = false;
         } else if (awaitingFreshAboutWheel && delta < 0 && (now - lastProjectsBackWheelTime < 180)) {
           lastProjectsBackWheelTime = now;
+        }
+
+        if (!panel.zoomed && maxOffset > 10 && delta > 0 && prevOffset < maxOffset - 0.5 && panel.scrollOffset >= maxOffset - 0.5) {
+          awaitingFreshNextWheel = true;
+          lastNextWheelTime = now;
+        } else if (delta < 0 && panel.scrollOffset < maxOffset - 0.5) {
+          awaitingFreshNextWheel = false;
+        } else if (awaitingFreshNextWheel && delta > 0 && (now - lastNextWheelTime < 180)) {
+          lastNextWheelTime = now;
         }
 
         applyPanelTransform(panel);
@@ -3131,6 +3258,62 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkFresh();
       });
+    })();
+
+    // ---- Loading Screen Controller ----
+    (function initLoadingScreen() {
+      const screen = document.getElementById('loading-screen');
+      const label = document.getElementById('loading-label');
+      const fill = document.getElementById('loading-bar-fill');
+      if (!screen) return;
+
+      const imgs = [
+        document.querySelector('.bg-hintergrund'),
+        document.getElementById('landing-bg'),
+        document.getElementById('landing-portrait'),
+        document.querySelector('.landing-about-bg'),
+        document.getElementById('landing-logo'),
+        document.getElementById('landing-dvd')
+      ].filter(Boolean);
+
+      const total = imgs.length || 1;
+      let done = 0;
+      let finished = false;
+
+      function updateProgress() {
+        const pct = Math.min(100, Math.round((done / total) * 100));
+        if (label) label.textContent = `LOADING ... ${pct}%`;
+        if (fill) fill.style.width = `${pct}%`;
+        if (done >= total) dismiss();
+      }
+
+      function dismiss() {
+        if (finished) return;
+        finished = true;
+        if (label) label.textContent = 'LOADING ... 100%';
+        if (fill) fill.style.width = '100%';
+        setTimeout(() => {
+          screen.classList.add('is-hidden');
+        }, 140);
+      }
+
+      imgs.forEach((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          done++;
+        } else {
+          const onEnd = () => {
+            if (img.dataset.loadCounted === '1') return;
+            img.dataset.loadCounted = '1';
+            done++;
+            updateProgress();
+          };
+          img.addEventListener('load', onEnd, { once: true });
+          img.addEventListener('error', onEnd, { once: true });
+        }
+      });
+
+      updateProgress();
+      setTimeout(dismiss, 3500);
     })();
   </script>
 
